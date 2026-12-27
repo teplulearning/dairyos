@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Teplu DairyOS – Milk Collection</title><meta name="theme-color" content="#1A3A1F"><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<style>
+:root{--ink:#1C1810;--muted:#6E6048;--cream:#FEFAF3;--card:#fff;--line:#E8DFC8;--green:#2A7A45;--deep:#1A3A1F;--amber:#9A6200;--red:#B3261E;--soft:#F1F7F2}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI","Noto Sans Devanagari",sans-serif;background:var(--cream);color:var(--ink)}
+header{background:var(--deep);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}header b{font-size:17px;line-height:1.2;display:block}header small{opacity:.8;font-size:12px}header .sp{flex:1}
+#sync{width:12px;height:12px;border-radius:50%;background:#7CD992;border:0;padding:0}#sync.p{background:#F5C04A}#sync.o{background:#F28B82}
+.wrap{max-width:900px;margin:0 auto;padding:12px 12px 90px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:12px;color:var(--muted);min-height:54px;border-top:3px solid transparent}nav button.on{color:var(--green);font-weight:700;border-top-color:var(--green)}nav i{display:block;font-style:normal;font-size:19px;line-height:1.2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:14px 0 6px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:9px}input,select,textarea{display:block;width:100%;font:inherit;font-size:17px;padding:10px 11px;border:1.5px solid #CFC3A6;border-radius:8px;background:#fff;color:var(--ink);margin-top:3px;min-height:46px}
+input:focus,select:focus,button:focus-visible{outline:3px solid #9CCBAB;outline-offset:1px;border-color:var(--green)}input[readonly]{background:#F6F2E8}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 8px}
+.b{font:inherit;font-weight:600;border:0;border-radius:8px;padding:11px 16px;min-height:46px;background:var(--green);color:#fff;cursor:pointer}.b.l{background:#fff;color:var(--green);border:1.5px solid var(--green)}.b.r{background:#fff;color:var(--red);border:1.5px solid var(--red)}.b.s{padding:6px 11px;min-height:38px;font-size:14px}.b.w{width:100%}.b:disabled{opacity:.45}
+.seg{display:flex;border:1.5px solid var(--green);border-radius:8px;overflow:hidden;margin-bottom:10px}.seg button{flex:1;border:0;background:#fff;color:var(--green);font:inherit;padding:9px 4px;min-height:44px}.seg button.on{background:var(--green);color:#fff;font-weight:700}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>.f{flex:1;min-width:0}.mut{color:var(--muted);font-size:14px}.big{font-size:23px;font-weight:700}.red{color:var(--red)}.grn{color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{font-weight:600;color:var(--muted);font-size:12px;text-align:right;padding:6px 5px;border-bottom:1.5px solid var(--line);white-space:nowrap}td{padding:9px 5px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child,.tl{text-align:left!important}tr.k{cursor:pointer}.sc{overflow-x:auto}tfoot td{font-weight:700;border-top:1.5px solid var(--ink)}
+.li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.li:last-child{border:0}.li .f{flex:1;min-width:0}
+.ban{padding:10px 14px;background:#FFF3D6;color:#5C3D00;font-size:14px}.ban.x{background:#FBE3E1;color:#7A1710}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}.kv b{font-variant-numeric:tabular-nums}.kv.t{font-weight:700;border-top:1.5px solid var(--ink);border-bottom:0}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}.tile{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 12px}.tile span{font-size:13px;color:var(--muted);display:block}@media(min-width:640px){.tiles{grid-template-columns:repeat(4,1fr)}}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;z-index:30;display:none;max-width:92vw;font-size:15px}
+#ov{position:fixed;inset:0;background:rgba(20,15,5,.5);z-index:20;display:none;align-items:flex-end;justify-content:center}#ov.on{display:flex}#dlg{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:16px}@media(min-width:640px){#ov{align-items:center}#dlg{border-radius:14px}}
+#fname{min-height:24px;font-weight:700;font-size:18px;margin:-2px 0 8px}#login{max-width:380px;margin:9vh auto;padding:0 16px}.tag{font-size:12px;padding:2px 7px;border-radius:5px;background:var(--soft);color:var(--green);font-weight:600}
+</style></head><body>
+<div id="root"></div><div id="toast" role="status"></div><div id="ov"><div id="dlg" role="dialog" aria-modal="true"></div></div>
+<script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
+<script src="m.js"></script>
+</body></html>
