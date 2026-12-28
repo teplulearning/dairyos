@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="app-version" content="2">
+<title>DairyOS - Expense Tracker v2</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon192.png"><link rel="apple-touch-icon" href="icon192.png"><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{--ink:#1A2614;--cream:#F5F0E8;--surface:#FDFAF4;--border:#E0D8C8;--green:#2D6A2D;--gl:#E8F5E9;--amber:#C8860A;--al:#FFF8E1;--red:#C0392B;--rl:#FFEBEE;--blue:#1565C0;--bl:#E3F2FD;--muted:#8A7E6A;--shadow:0 2px 12px rgba(26,38,20,0.10);}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overflow-x:hidden;}
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.active{display:flex;}
+#role-screen{align-items:center;justify-content:center;padding:32px 20px;background:var(--ink);}
+/* Desktop: constrain app to phone-width, centre it */
+@media(min-width:600px){
+  #app-screen{max-width:480px;margin:0 auto;min-height:100vh;box-shadow:0 0 40px rgba(0,0,0,0.15);position:relative;}
+  #screen-dashboard,#screen-reports,#screen-settings{max-height:calc(100vh - 116px);overflow-y:auto;}
+}
+.role-logo{font-family:'DM Serif Display',serif;font-size:32px;color:var(--cream);text-align:center;margin-bottom:4px;}
+.role-sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:40px;letter-spacing:1px;text-transform:uppercase;}
+.role-cards{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px;}
+.role-card{background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.12);border-radius:14px;padding:18px 20px;cursor:pointer;display:flex;align-items:center;gap:14px;transition:all 0.2s;}
+.role-card:active{background:rgba(255,255,255,0.12);transform:scale(0.98);}
+.role-icon{font-size:28px;}
+.role-name{font-size:16px;font-weight:700;color:var(--cream);}
+.role-desc{font-size:12px;color:var(--muted);margin-top:2px;}
+.pin-badge{display:inline-block;width:8px;height:8px;background:var(--amber);border-radius:50%;margin-left:8px;vertical-align:middle;}
+#pin-screen{background:var(--ink);align-items:center;justify-content:center;padding:32px 20px;}
+.pin-title{font-family:'DM Serif Display',serif;font-size:24px;color:var(--cream);margin-bottom:6px;}
+.pin-subtitle{font-size:13px;color:var(--muted);margin-bottom:32px;}
+.pin-dots{display:flex;gap:12px;margin-bottom:32px;}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted);background:transparent;transition:all 0.2s;}
+.pin-dot.filled{background:var(--amber);border-color:var(--amber);}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:280px;width:100%;}
+.pin-key{padding:16px;font-size:20px;font-weight:700;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.1);border-radius:12px;color:var(--cream);cursor:pointer;text-align:center;}
+.pin-key:active{background:rgba(255,255,255,0.16);}
+.pin-error{color:var(--red);font-size:13px;margin-top:12px;min-height:18px;}
+.topbar{background:var(--ink);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.topbar-title{font-family:'DM Serif Display',serif;font-size:20px;color:var(--cream);}
+.topbar-right{display:flex;align-items:center;gap:8px;}
+.icon-btn{background:rgba(255,255,255,0.08);border:none;border-radius:8px;padding:7px 10px;color:var(--cream);font-size:14px;cursor:pointer;}
+.navbar{background:var(--ink);display:flex;border-top:1px solid rgba(255,255,255,0.08);position:sticky;bottom:0;z-index:100;}
+.nav-btn{flex:1;padding:10px 4px 12px;border:none;background:transparent;color:var(--muted);font-size:10px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;text-transform:uppercase;letter-spacing:0.5px;transition:color 0.2s;}
+.nav-btn .nav-icon{font-size:20px;}
+.nav-btn.active{color:var(--amber);}
+.main{flex:1;overflow-y:auto;padding:16px;}
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden;}
+.card-head{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-body{padding:12px 14px;}
+.card-title{font-size:14px;font-weight:700;}
+.exp-card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;margin-bottom:10px;padding:12px 14px;cursor:pointer;}
+.exp-card.credit{border-left:4px solid var(--red);}
+.exp-card.paid{border-left:4px solid var(--green);}
+.exp-card.partial{border-left:4px solid var(--amber);}
+.exp-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;}
+.exp-party{font-size:15px;font-weight:700;}
+.exp-amount{font-size:16px;font-weight:700;color:var(--amber);}
+.exp-meta{font-size:11px;color:var(--muted);}
+.exp-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;}
+.tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--al);color:var(--amber);}
+.tag.cat{background:var(--gl);color:var(--green);}
+.tag.gst{background:var(--bl);color:var(--blue);}
+.tag.bal{background:var(--rl);color:var(--red);}
+.summary-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;}
+.summary-chip{background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:10px 8px;text-align:center;}
+.chip-val{font-family:'DM Serif Display',serif;font-size:18px;color:var(--amber);}
+.chip-lbl{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px;}
+.form-group{margin-bottom:12px;}
+.form-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;display:block;}
+.form-input{width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--ink);outline:none;font-family:'DM Sans',sans-serif;}
+.form-input:focus{border-color:var(--amber);}
+select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238A7E6A' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.input-pfx{position:relative;}.input-pfx-label{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted);font-weight:600;pointer-events:none;}
+.input-pfx .form-input{padding-left:24px;}
+.btn{display:block;width:100%;padding:13px;border-radius:12px;border:none;font-size:15px;font-weight:700;cursor:pointer;text-align:center;font-family:'DM Sans',sans-serif;}
+.btn-primary{background:var(--green);color:#fff;}.btn-primary:active{background:#1A4A1A;}
+.btn-secondary{background:var(--surface);color:var(--ink);border:1.5px solid var(--border);}
+.btn-amber{background:var(--amber);color:#fff;}
+.btn-red{background:var(--red);color:#fff;}
+.btn-sm{padding:7px 14px;width:auto;font-size:12px;border-radius:8px;display:inline-block;}
+.btn-blue{background:var(--blue);color:#fff;}
+.modal-overlay{position:fixed;inset:0;background:rgba(26,24,16,0.55);z-index:200;display:none;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-sheet{background:var(--surface);border-radius:20px 20px 0 0;width:100%;max-height:92vh;overflow-y:auto;padding:20px 16px 32px;}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px;}
+.modal-title{font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:16px;}
+.gst-toggle{display:flex;gap:6px;margin-bottom:12px;}
+.gst-btn{flex:1;padding:8px;border-radius:8px;border:1.5px solid var(--border);font-size:12px;font-weight:700;cursor:pointer;text-align:center;background:var(--cream);color:var(--muted);}
+.gst-btn.active{background:var(--blue);color:#fff;border-color:var(--blue);}
+.filter-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none;}
+.filter-bar::-webkit-scrollbar{display:none;}
+.filter-chip{padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;background:var(--surface);color:var(--muted);}
+.filter-chip.active{background:var(--amber);color:#fff;border-color:var(--amber);}
+.report-section{margin-bottom:20px;}
+.report-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:6px;}
+.report-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--border);font-size:13px;}
+.report-row:last-child{border-bottom:none;}
+.report-val{font-weight:700;color:var(--amber);}
+datalist{display:none;}
+.update-bar{position:fixed;left:0;right:0;bottom:64px;z-index:1200;background:var(--blue);color:#fff;padding:11px 14px;display:none;align-items:center;gap:10px;font-size:13px;font-weight:600;box-shadow:0 -2px 12px rgba(0,0,0,0.18);}
+.update-bar.show{display:flex;}
+.update-bar button{background:#fff;color:var(--blue);border:none;border-radius:7px;padding:7px 14px;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0;font-family:inherit;}
+.update-bar .ub-x{background:transparent;color:#fff;opacity:0.7;padding:6px 4px;font-size:16px;}
+.sync-warn{background:var(--al);border:1.5px solid var(--amber);border-radius:10px;padding:9px 12px;margin-bottom:10px;font-size:12px;color:#8A5A00;line-height:1.5;cursor:pointer;display:none;}
+.sync-warn.show{display:block;}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--cream);padding:10px 20px;border-radius:24px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;}
+.section-hdr{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin:16px 0 8px;display:flex;align-items:center;justify-content:space-between;}
+.empty{text-align:center;padding:48px 20px;color:var(--muted);}
+.empty-icon{font-size:40px;margin-bottom:12px;}
+.empty-text{font-size:14px;}
+.settings-item{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border);}
+.settings-item:last-child{border-bottom:none;}
+.blue{color:var(--blue)!important;}
+.app-logo{background:#fff url(data:image/png;base64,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) center/92% no-repeat!important;color:transparent!important}
+.teplu-full{width:150px;height:200px;border-radius:16px;background:url(data:image/png;base64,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) center/86% 90% no-repeat #fff}
+.role-screen-logo{background-color:#fff;border-radius:16px;margin:0 auto 14px;width:112px;height:150px;background-size:86% 90%}
+</style>
+</head>
+<body>
+
+<div id="gate"></div>
+<div class="screen" id="role-screen">
+  <div class="teplu-full role-screen-logo" role="img" aria-label="Teplu Digital Farmers"></div>
+  <div class="role-logo"><span class="bizname">DairyOS</span></div>
+  <div class="role-sub">Expense Tracker</div>
+  <div class="role-cards">
+    <div class="role-card" id="card-owner" onclick="roleCardTapped('owner')">
+      <div class="role-icon">&#128081;</div>
+      <div>
+        <div class="role-name">Owner <span class="pin-badge" id="pin-badge-owner" style="display:none;"></span></div>
+        <div class="role-desc">Full access &middot; all categories &middot; reports</div>
+      </div>
+    </div>
+    <div class="role-card" id="card-accountant" onclick="roleCardTapped('accountant')">
+      <div class="role-icon">&#128202;</div>
+      <div>
+        <div class="role-name">Accountant <span class="pin-badge" id="pin-badge-accountant" style="display:none;"></span></div>
+        <div class="role-desc">Record &amp; edit expenses &middot; reports</div>
+      </div>
+    </div>
+    <div class="role-card" id="card-staff" onclick="roleCardTapped('staff')">
+      <div class="role-icon">&#128221;</div>
+      <div>
+        <div class="role-name">Staff <span class="pin-badge" id="pin-badge-staff" style="display:none;"></span></div>
+        <div class="role-desc">Record expenses only</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="pin-screen">
+  <div class="pin-title" id="pin-label">Enter PIN</div>
+  <div class="pin-subtitle" id="pin-sublabel">4-digit PIN</div>
+  <div class="pin-dots">
+    <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div>
+    <div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
+  </div>
+  <div class="pin-pad">
+    <div class="pin-key" onclick="pinKey(1)">1</div><div class="pin-key" onclick="pinKey(2)">2</div><div class="pin-key" onclick="pinKey(3)">3</div>
+    <div class="pin-key" onclick="pinKey(4)">4</div><div class="pin-key" onclick="pinKey(5)">5</div><div class="pin-key" onclick="pinKey(6)">6</div>
+    <div class="pin-key" onclick="pinKey(7)">7</div><div class="pin-key" onclick="pinKey(8)">8</div><div class="pin-key" onclick="pinKey(9)">9</div>
+    <div class="pin-key" onclick="cancelPin()" style="font-size:13px;color:var(--muted);">Back</div>
+    <div class="pin-key" onclick="pinKey(0)">0</div>
+    <div class="pin-key" onclick="pinBackspace()">&#9003;</div>
+  </div>
+  <div class="pin-error" id="pin-error"></div>
+</div>
+
+<div class="screen" id="app-screen">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Expenses</div>
+    <div class="topbar-right">
+      <span id="sync-chip" onclick="cloudSync(false)" title="Tap to sync" style="font-size:11px;color:var(--cream);opacity:0.85;font-weight:700;margin-right:8px;cursor:pointer;">&#9729;</span><span style="font-size:11px;color:var(--cream);opacity:0.6;font-weight:600;margin-right:2px;" id="build-stamp">v2</span>
+      <button class="icon-btn" id="btn-add-exp" onclick="showAddExpense()">+ Add</button>
+    </div>
+  </div>
+
+  <div id="lic-banner"></div>
+  <div class="screen active main" id="screen-dashboard">
+    <div style="margin-bottom:10px;">
+      <input type="search" id="dash-search" placeholder="&#128269;  Search item, party, category, invoice #..." oninput="onDashSearch()" class="form-input" style="width:100%;">
+    </div>
+    <div id="dash-search-results" style="display:none;"></div>
+    <input type="file" id="quick-attach-file" accept="image/*,application/pdf" style="display:none;" onchange="onQuickAttachFile(this)">
+    <div class="sync-warn" id="sync-warn" onclick="cloudSync(false)"></div>
+    <div class="summary-row" id="dash-summary"></div>
+    <div class="filter-bar" id="dash-filter-bar">
+      <div class="filter-chip active" onclick="setDashFilter('all',this)">All</div>
+      <div class="filter-chip" onclick="setDashFilter('today',this)">Today</div>
+      <div class="filter-chip" onclick="setDashFilter('week',this)">This Week</div>
+      <div class="filter-chip" onclick="setDashFilter('month',this)">This Month</div>
+    </div>
+    <div id="dash-expenses"></div>
+  </div>
+
+  <div class="screen main" id="screen-reports" style="display:none;overflow-y:auto;">
+    <div class="section-hdr">Filter Reports</div>
+    <div class="form-row" style="margin-bottom:10px;">
+      <input type="date" class="form-input" id="rpt-from">
+      <input type="date" class="form-input" id="rpt-to">
+    </div>
+    <div class="form-row" style="margin-bottom:10px;">
+      <select class="form-input" id="rpt-cat" onchange="onRptCatChange()"><option value="">All Categories</option></select>
+      <select class="form-input" id="rpt-pay" onchange="renderReports()"><option value="">All Payment Types</option></select>
+    </div>
+    <div class="form-row" style="margin-bottom:10px;">
+      <input type="text" class="form-input" id="rpt-party" placeholder="Search party..." oninput="renderReports()">
+      <input type="text" class="form-input" id="rpt-item" placeholder="Search item..." oninput="renderReports()">
+    </div>
+    <input type="date" class="form-input" id="rpt-single-day" placeholder="Filter single day..." oninput="onRptSingleDay()" style="margin-bottom:10px;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+      <button class="btn btn-primary btn-sm" onclick="downloadExcel()" style="background:var(--green);color:#fff;">&#8595; Download CSV</button>
+      <button class="btn btn-amber btn-sm" onclick="viewDayExpenses()">&#128197; View Day</button>
+      <button class="btn btn-blue btn-sm" onclick="openImportStatement()" style="background:var(--blue);color:#fff;">&#128196; Import Statement</button>
+      <button class="btn btn-secondary btn-sm" onclick="clearRptFilters()">Clear Filters</button>
+      <button class="btn btn-secondary btn-sm" onclick="deduplicateExpenses()" style="border-color:#FF5722;color:#FF5722;">&#10003; Remove Duplicates</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <button class="btn btn-sm btn-primary" id="rptview-detailed" onclick="setRptView('detailed')" style="flex:1;">📋 Detailed</button>
+      <button class="btn btn-sm btn-secondary" id="rptview-catsum" onclick="setRptView('catsum')" style="flex:1;">📊 Category Summary</button>
+    </div>
+    <div id="report-content"></div>
+  </div>
+
+  <div class="screen main" id="screen-credit" style="display:none;overflow-y:auto;">
+    <div class="card" style="margin-bottom:10px;">
+      <div class="card-head">
+        <div class="card-title">Supplier Credit</div>
+        <button class="btn btn-secondary btn-sm" onclick="ptLoadCreditors()">&#8635; Refresh</button>
+      </div>
+      <div class="card-body">
+        <div id="cred-summary" style="margin-bottom:10px;"></div>
+        <div id="cred-list"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-overlay" id="modal-pay">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" id="pay-title">Pay Supplier</div>
+        <button class="modal-x" onclick="closeModal('modal-pay')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="pay-bills" style="margin-bottom:12px;"></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Amount Paying *</label>
+            <div class="input-pfx"><span class="input-pfx-label">&#8377;</span>
+              <input type="number" class="form-input" id="pay-amount" placeholder="0" oninput="ptPreviewAllocation()">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Date *</label>
+            <input type="date" class="form-input" id="pay-date">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Paid From *</label>
+            <select class="form-input" id="pay-method"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ref / UTR</label>
+            <input type="text" class="form-input" id="pay-ref" placeholder="Cheque / UTR no.">
+          </div>
+        </div>
+        <div id="pay-preview" style="font-size:12px;line-height:1.7;margin:4px 0 10px;"></div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-secondary" style="flex:1;" onclick="closeModal('modal-pay')">Cancel</button>
+          <button class="btn btn-primary" style="flex:1;" onclick="ptSavePayment()">Record Payment</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen main" id="screen-settings" style="display:none;">
+    <input type="hidden" id="sheet-url-input">
+    <div class="card" style="margin-bottom:10px;"><div class="card-head"><div class="card-title">Account</div><button class="btn btn-secondary btn-sm" id="acc-out" onclick="BK.signOut()">Sign out</button></div><div class="card-body" id="acc-box" style="font-size:13px;line-height:1.7"></div></div>
+    <div class="card" style="margin-bottom:10px;">
+      <div class="card-head"><div class="card-title">&#9729; Cloud Sync</div></div>
+      <div class="card-body">
+        <div id="sync-status-box" style="margin-bottom:10px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="cloudSync(false)">&#8635; Sync now</button>
+          <button class="btn btn-secondary btn-sm" onclick="forcePushAll()">&#8593; Upload all from this device</button>
+          <button class="btn btn-secondary btn-sm" onclick="checkForUpdate(false)">&#8635; Check for app update</button>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6;">
+          Syncing is automatic: every 2 minutes while the app is open, whenever it returns to the
+          foreground, and immediately after every entry. Anything that fails to upload is retried on
+          its own until it is saved online. The buttons above are only needed if you want to force
+          it right now.
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:10px;">
+      <div class="card-head"><div class="card-title">&#129529; Fix categories of imported entries</div></div>
+      <div class="card-body">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.6;">
+          Lists imported entries filed as SALARY for a party you do not pay salary to, fuel surcharges not filed with a fuel, and imported entries filed differently from how you file that party yourself.
+        </div>
+        <button class="btn btn-amber btn-sm" onclick="catFixOpen()">Find wrongly filed entries</button>
+        <div id="catfix-list" style="margin-top:10px;"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:10px;">
+      <div class="card-head"><div class="card-title">Production Tracker &mdash; Materials &amp; Credit</div></div>
+      <div class="card-body">
+        <div class="form-group">
+          <input type="hidden" id="pt-url-input">
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.6;">
+          Ingredients bought here go into the stock of the Production Tracker by themselves. The item names come from its Setup tab.
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="ptRefreshMaterials(false)">&#8635; Refresh item list</button>
+        </div>
+        <div id="pt-url-msg" style="font-size:11px;margin-top:8px;"></div>
+        <div id="pt-queue-msg" style="font-size:11px;margin-top:6px;"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:10px;">
+      <div class="card-head">
+        <div class="card-title">Payment Methods</div>
+        <button class="btn btn-amber btn-sm" onclick="showAddPayMethod()">+ Add</button>
+      </div>
+      <div class="card-body" id="pay-methods-list"></div>
+    </div>
+    <div class="card" style="margin-bottom:10px;">
+      <div class="card-head">
+        <div class="card-title">Categories</div>
+        <button class="btn btn-amber btn-sm" onclick="showAddCategory()">+ Add</button>
+      </div>
+      <div class="card-body" id="categories-list"></div>
+    </div>
+    <div class="card" style="margin-bottom:10px;">
+      <div class="card-head">
+        <div class="card-title">Items</div>
+        <button class="btn btn-amber btn-sm" onclick="showAddItemFromSettings()">+ Add</button>
+      </div>
+      <div class="card-body">
+        <div class="form-group" style="margin-bottom:8px;">
+          <select class="form-input" id="settings-item-cat-filter" onchange="renderItemsList()" style="font-size:13px;">
+            <option value="">All Categories</option>
+          </select>
+        </div>
+        <div id="items-list"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:10px;">
+      <div class="card-head">
+        <div class="card-title">Parties / Vendors</div>
+        <button class="btn btn-amber btn-sm" onclick="showAddPartyFromSettings()">+ Add</button>
+      </div>
+      <div class="card-body" id="parties-list"></div>
+    </div>
+    <div class="card" style="margin-bottom:10px;">
+      <div class="card-head"><div class="card-title">PIN Management</div></div>
+      <div class="card-body" id="pin-mgmt-list"></div>
+    </div>
+    <button class="btn btn-secondary" onclick="logout()" style="margin-top:4px;">Switch Role</button>
+  </div>
+
+  <div class="navbar">
+    <button class="nav-btn active" id="nav-dashboard" onclick="switchTab('dashboard')">
+      <span class="nav-icon">&#127968;</span>Dashboard
+    </button>
+    <button class="nav-btn" id="nav-reports" onclick="switchTab('reports')">
+      <span class="nav-icon">&#128202;</span>Reports
+    </button>
+    <button class="nav-btn" id="nav-credit" onclick="switchTab('credit')">
+      <span class="nav-icon">&#129534;</span>Credit
+    </button>
+    <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')">
+      <span class="nav-icon">&#9881;</span>Settings
+    </button>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="modal-expense">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div class="modal-title" id="exp-modal-title">New Expense</div>
+      <button onclick="closeModal('modal-expense')" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);">&#10005;</button>
+    </div>
+    <input type="hidden" id="exp-edit-id">
+    <div class="form-group">
+      <label class="form-label">Party Name *</label>
+      <div style="position:relative;">
+        <div style="position:relative;">
+          <input type="text" class="form-input" id="exp-party" placeholder="Tap to search party..." autocomplete="off"
+            oninput="onPartyInput(this.value)"
+            onfocus="showPartyDropdown(this.value)"
+            onblur="setTimeout(hidePartyDropdown,200)">
+          <div id="party-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1.5px solid var(--amber);border-radius:0 0 10px 10px;z-index:400;max-height:200px;overflow-y:auto;box-shadow:0 4px 16px rgba(0,0,0,0.12);"></div>
+        </div>
+        <button id="btn-add-party" onclick="showAddPartyInline()" style="display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--amber);color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;">+ Add</button>
+      </div>
+      <div id="party-detail-chip" style="display:none;margin-top:6px;background:var(--al);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--amber);align-items:center;justify-content:space-between;"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Category *</label>
+        <select class="form-input" id="exp-category" onchange="onCategoryChange()"><option value="">Select...</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Item</label>
+        <div style="position:relative;">
+          <input type="text" class="form-input" id="exp-item" list="item-list" placeholder="Type or select..." autocomplete="off" oninput="onItemInput(this.value)">
+          <datalist id="item-list"></datalist>
+          <button id="btn-add-item" onclick="showAddItemInline()" style="display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--amber);color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;">+ Add</button>
+        </div>
+      </div>
+    </div>
+    <div id="mat-panel" style="display:none;border:1.5px solid #cfe3d4;background:#F4FAF5;border-radius:10px;padding:10px;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <div style="font-size:12px;font-weight:700;color:#1A3A1F;">Stock items on this bill</div>
+        <button class="btn btn-amber btn-sm" onclick="matAddLine()">+ item</button>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.5;">
+        Enter it the way the invoice reads &mdash; qty and rate <b>before GST</b>. Stock, the weighted cost and COGS update themselves.
+      </div>
+      <div id="mat-lines"></div>
+      <div id="mat-total" style="font-size:12px;font-weight:700;text-align:right;margin-top:8px;"></div>
+      <div id="mat-warn" style="font-size:11px;color:#C62828;margin-top:6px;"></div>
+      <div id="mat-adv" style="margin-top:8px;"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Date *</label>
+        <input type="date" class="form-input" id="exp-date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">State of Supply</label>
+        <select class="form-input" id="exp-state">
+          <option value="">Select...</option>
+          <option>Maharashtra</option><option>Gujarat</option><option>Delhi</option>
+          <option>Karnataka</option><option>Tamil Nadu</option><option>Rajasthan</option>
+          <option>Uttar Pradesh</option><option>West Bengal</option><option>Andhra Pradesh</option>
+          <option>Telangana</option><option>Kerala</option><option>Punjab</option>
+          <option>Haryana</option><option>Madhya Pradesh</option><option>Bihar</option>
+          <option>Goa</option><option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">GST Treatment</label>
+      <div class="gst-toggle">
+        <div class="gst-btn active" id="gst-none" onclick="setGstMode('none')">No GST</div>
+        <div class="gst-btn" id="gst-extract" onclick="setGstMode('extract')">Extract from Total</div>
+        <div class="gst-btn" id="gst-add" onclick="setGstMode('add')">Add on Base</div>
+      </div>
+      <div id="gst-rate-row" style="display:none;" class="form-row-3">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Rate</label>
+          <select class="form-input" id="gst-rate" onchange="recalcAmounts()">
+            <option value="5">5%</option><option value="12">12%</option>
+            <option value="18" selected>18%</option><option value="28">28%</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">GST Amt</label>
+          <div class="input-pfx"><span class="input-pfx-label">&#8377;</span>
+            <input type="number" class="form-input" id="gst-amount-display" placeholder="0" readonly style="color:var(--blue);font-weight:700;">
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Base Amt</label>
+          <div class="input-pfx"><span class="input-pfx-label">&#8377;</span>
+            <input type="number" class="form-input" id="base-amount-display" placeholder="0" readonly style="color:var(--muted);">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" id="total-amount-label">Total Amount *</label>
+        <div class="input-pfx"><span class="input-pfx-label">&#8377;</span>
+          <input type="number" class="form-input" id="exp-total" placeholder="0" oninput="MAT.totalManual=true;recalcAmounts();if(typeof matRecalc==='function'&&document.getElementById('mat-panel').style.display!=='none')matRecalc();">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Amount Paid</label>
+        <div class="input-pfx"><span class="input-pfx-label">&#8377;</span>
+          <input type="number" class="form-input" id="exp-paid" placeholder="0" oninput="recalcBalance()">
+        </div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Balance Due</label>
+      <div class="input-pfx"><span class="input-pfx-label">&#8377;</span>
+        <input type="number" class="form-input" id="exp-balance" placeholder="0" readonly style="color:var(--red);font-weight:700;">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Payment Method *</label>
+      <select class="form-input" id="exp-paymethod" style="border-color:var(--border);" onchange="this.style.borderColor=this.value?'var(--green)':'var(--red)'"><option value="">Select payment method...</option></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description / Notes</label>
+      <textarea class="form-input" id="exp-desc" rows="2" placeholder="Invoice number, notes..."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Receipt / Ref No.</label>
+        <input type="text" class="form-input" id="exp-ref" placeholder="Invoice / Receipt #">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Invoice / Warranty / Slip</label>
+        <input type="url" class="form-input" id="exp-drive" placeholder="Drive link (auto-filled on upload)">
+        <input type="file" id="exp-file" accept="image/*,application/pdf" style="margin-top:6px;font-size:12px;width:100%;" onchange="uploadExpenseDoc(this)">
+        <div id="exp-file-status" style="font-size:11px;color:var(--muted);margin-top:4px;"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:8px;">
+      <button class="btn btn-primary" onclick="saveExpense()" style="flex:2;">Save Expense</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-expense')" style="flex:1;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="modal-view-exp">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div class="modal-title">Expense Detail</div>
+      <button onclick="closeModal('modal-view-exp')" style="background:none;border:none;font-size:22px;cursor:pointer;">&#10005;</button>
+    </div>
+    <div id="view-exp-content"></div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="modal-category">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Category</div>
+    <div class="form-group">
+      <label class="form-label">Category Name</label>
+      <input type="text" class="form-input" id="new-cat-name" placeholder="e.g. FUEL">
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-primary" onclick="saveCategory()">Add</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-category')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="modal-paymethod">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Payment Method</div>
+    <div class="form-group">
+      <label class="form-label">Name</label>
+      <input type="text" class="form-input" id="new-pay-name" placeholder="e.g. ICICI Bank">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Type</label>
+      <select class="form-input" id="new-pay-type">
+        <option value="bank">Bank Account</option>
+        <option value="card">Credit / Debit Card</option>
+        <option value="cash">Cash</option>
+        <option value="upi">UPI</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-primary" onclick="savePayMethod()">Add</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-paymethod')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="modal-set-pin">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="set-pin-title">Set PIN</div>
+    <input type="hidden" id="set-pin-role">
+    <div class="form-group">
+      <label class="form-label">4-digit PIN (blank = remove PIN)</label>
+      <input type="password" class="form-input" id="new-pin-input" maxlength="4" placeholder="Enter 4 digits">
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-primary" onclick="savePin()">Save PIN</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-set-pin')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="modal-script"><div><textarea id="script-content" style="display:none"></textarea>
+  </div>
+</div>
+
+
+
+<div class="modal-overlay" id="modal-add-party">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div class="modal-title" id="modal-add-party-title">Add Party</div>
+    <div id="modal-party-rename-row" style="display:none;margin-bottom:12px;background:var(--al);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--amber);">
+      ✏ Editing existing party — changes to name will update all expenses
+    </div>
+      <button onclick="closeModal('modal-add-party')" style="background:none;border:none;font-size:22px;cursor:pointer;">&#10005;</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Party Name *</label>
+      <input type="text" class="form-input" id="new-party-name" placeholder="Company / Person name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">GST Number</label>
+      <input type="text" class="form-input" id="new-party-gst" placeholder="22AAAAA0000A1Z5" style="text-transform:uppercase;" maxlength="15">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Address</label>
+      <textarea class="form-input" id="new-party-addr" rows="2" placeholder="Street, City, State..."></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Phone</label>
+        <input type="tel" class="form-input" id="new-party-phone" placeholder="10-digit number">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" id="new-party-email" placeholder="email@example.com">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Contact Person</label>
+      <input type="text" class="form-input" id="new-party-contact" placeholder="Name of contact person">
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px;">
+      <button class="btn btn-primary" onclick="saveNewParty()" style="flex:2;">Save Party</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-party')" style="flex:1;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="modal-add-item">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div class="modal-title" id="item-modal-title">Add Item</div>
+      <button onclick="closeModal('modal-add-item')" style="background:none;border:none;font-size:22px;cursor:pointer;">&#10005;</button>
+    </div>
+    <input type="hidden" id="new-item-edit-key">
+    <div class="form-group">
+      <label class="form-label">Item Name *</label>
+      <input type="text" class="form-input" id="new-item-name" placeholder="e.g. Milk, Diesel, Salary...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category *</label>
+      <select class="form-input" id="new-item-cat">
+        <option value="">Select category...</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description (optional)</label>
+      <input type="text" class="form-input" id="new-item-desc" placeholder="Any additional notes">
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px;">
+      <button class="btn btn-primary" onclick="saveNewItem()" style="flex:2;">Save Item</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-item')" style="flex:1;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="update-bar" id="update-bar">
+  <span style="flex:1;" id="update-msg">A newer version is available.</span>
+  <button onclick="applyUpdate()">Update</button>
+  <button class="ub-x" onclick="dismissUpdate()">&times;</button>
+</div>
+<div class="toast" id="toast"></div>
+
+
+
+<div class="modal-overlay" id="modal-day-view">
+  <div class="modal-sheet" style="max-height:92vh;">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div class="modal-title" id="day-view-title" style="margin-bottom:0;">Day Expenses</div>
+      <button onclick="closeModal('modal-day-view')" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);">&#10005;</button>
+    </div>
+    <div id="day-view-summary" style="margin-bottom:12px;"></div>
+    <div id="day-view-list"></div>
+    <div style="margin-top:16px;">
+      <button class="btn btn-secondary" onclick="closeModal('modal-day-view')">Close</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="modal-import-stmt">
+  <div class="modal-sheet" style="max-height:92vh;overflow-y:auto;">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div class="modal-title" style="margin-bottom:0;">&#128196; Import Statement</div>
+      <button onclick="closeModal('modal-import-stmt')" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted);">&#10005;</button>
+    </div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:14px;">Upload your Axis CC or Kotak bank statement. <b>Use the original Excel (.xlsx) file</b>.</div>
+
+    
+    <div id="import-exp-status" style="margin-bottom:12px;padding:10px 12px;border-radius:8px;font-size:12px;"></div>
+
+    
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <div id="src-axis" onclick="setStmtSource('axis')" style="flex:1;padding:10px;border:2px solid var(--amber);border-radius:10px;text-align:center;cursor:pointer;font-size:13px;font-weight:700;background:var(--al);">&#128179; Axis CC</div>
+      <div id="src-kotak" onclick="setStmtSource('kotak')" style="flex:1;padding:10px;border:1.5px solid var(--border);border-radius:10px;text-align:center;cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);">&#127968; Kotak Bank</div>
+    </div>
+
+    
+    <div style="margin-bottom:12px;">
+      <label class="form-label">Filter by Date Range</label>
+      <div class="form-row">
+        <input type="date" class="form-input" id="stmt-from" placeholder="From date">
+        <input type="date" class="form-input" id="stmt-to" placeholder="To date">
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px;">Leave blank to include all dates in the statement</div>
+    </div>
+
+    
+    <div class="form-group">
+      <label class="form-label">Upload File (Excel or CSV)</label>
+      <input type="file" id="stmt-file-input" accept=".xlsx,.xls,.csv" class="form-input" style="padding:8px;" onchange="processStatementFile(this)">
+    </div>
+
+    <div id="stmt-processing" style="display:none;text-align:center;padding:20px;color:var(--muted);font-size:13px;">&#9203; Processing file...</div>
+    <div id="stmt-results" style="display:none;">
+      <div id="stmt-summary" style="margin-bottom:14px;"></div>
+      
+      <div id="stmt-bulk-actions" style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;"></div>
+      <div id="stmt-missing-list"></div>
+      <div style="margin-top:14px;">
+        <button class="btn btn-secondary" onclick="closeModal('modal-import-stmt')">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="modal-import-item">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+      <div class="modal-title" style="margin-bottom:0;">Add Missing Transaction</div>
+      <div id="import-item-counter" style="font-size:12px;color:var(--muted);font-weight:600;"></div>
+    </div>
+    
+    <div style="display:flex;gap:6px;margin-bottom:12px;">
+      <button onclick="prevImportItem()" style="background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted);">← Prev</button>
+      <button onclick="nextImportItem()" style="background:var(--surface);border:1.5px solid var(--border);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted);">Next →</button>
+      <button onclick="ignoreImportItem()" style="background:var(--rl);border:1.5px solid var(--red);border-radius:8px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;color:var(--red);margin-left:auto;">✕ Already Added</button>
+    </div>
+    <input type="hidden" id="import-item-idx">
+    <div style="background:var(--bl);border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:13px;">
+      <div id="import-item-desc" style="font-weight:700;margin-bottom:4px;"></div>
+      <div id="import-item-meta" style="color:var(--muted);"></div>
+    </div>
+    <div style="margin:-6px 0 12px;font-size:12px;">
+      <a href="#" onclick="importIgnoreOpen();return false;" style="color:var(--muted);">🚫 Not an expense (own-account transfer)? Always ignore lines like this…</a>
+      <div id="import-ignore-box" style="display:none;margin-top:6px;">
+        <div style="color:var(--muted);margin-bottom:4px;">Ignore every statement line that contains:</div>
+        <div style="display:flex;gap:6px;"><input id="import-ignore-text" class="form-input" style="flex:1;font-size:13px;padding:7px 8px;"><button class="btn btn-red btn-sm" onclick="importIgnoreSave()">Save rule</button></div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Party Name * <span style="font-size:10px;color:var(--muted);font-weight:400;">(type to match existing)</span></label>
+      <input type="text" class="form-input" id="import-party" list="import-party-list" autocomplete="off" placeholder="Start typing to pick an existing party">
+      <datalist id="import-party-list"></datalist>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Category *</label>
+        <select class="form-input" id="import-category" onchange="onImportCatChange()"><option value="">Select...</option></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Item</label>
+        <input type="text" class="form-input" id="import-item-name" list="import-item-list" autocomplete="off" placeholder="Type to pick existing">
+        <datalist id="import-item-list"></datalist>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Amount ₹ *</label>
+        <input type="number" class="form-input" id="import-amount">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date *</label>
+        <input type="date" class="form-input" id="import-date">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="btn btn-secondary" onclick="closeModal('modal-import-item')" style="flex:1;">Close</button>
+      <button class="btn btn-primary" onclick="saveImportItem()" style="flex:1;">✓ Add Expense</button>
+    </div>
+  </div>
+</div>
+
+
+<script src="firebase-app-compat.js"></script>
+<script src="firebase-auth-compat.js"></script>
+<script src="firebase-firestore-compat.js"></script>
+<script src="m.js?v=2"></script>
+</body>
+</html>
