@@ -198,7 +198,7 @@ input[type=number],input[type=text],textarea{font-size:16px!important;} /* preve
 <body>
 <div id="gate"></div>
 <div id="app" style="display:none">
-<div class="app-header"><button type="button" id="menu-b" aria-label="Menu" aria-expanded="false" onclick="menuOpen()"><i>☰</i><span id="menu-now">Milk</span></button><div class="app-logo" role="img" aria-label="Teplu"></div><div class="app-title"><b id="biz">DairyOS</b><span>PRODUCTION TRACKER v12</span></div>
+<div class="app-header"><button type="button" id="menu-b" aria-label="Menu" aria-expanded="false" onclick="menuOpen()"><i>☰</i><span id="menu-now">Milk</span></button><div class="app-logo" role="img" aria-label="Teplu"></div><div class="app-title"><b id="biz">DairyOS</b><span>PRODUCTION TRACKER v13</span></div>
   <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;"><div style="font-size:9px;color:rgba(255,255,255,0.6);letter-spacing:1px;text-transform:uppercase;"><i id="light" title=""></i> Entry Date</div>
     <input type="date" id="entry-date" style="background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,200,80,0.6);border-radius:20px;padding:8px 14px;font-size:13px;color:var(--gold);outline:none;cursor:pointer;color-scheme:dark;min-height:40px;min-width:140px;" onclick="try{this.showPicker()}catch(e){}" onchange="onDateChange(this.value)"></div></div>
 <div id="lic-banner"></div>
@@ -699,7 +699,8 @@ input[type=number],input[type=text],textarea{font-size:16px!important;} /* preve
     </div>
   </div>
 
-  <div class="card"><div class="card-head"><h3>Account</h3></div><div class="card-body"><div id="acc-box" class="note"></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-mini b" onclick="exportAll()">⬇ Download all data (Excel)</button><button class="btn-mini w" id="acc-out" onclick="DB.signOut()">Sign out</button></div></div></div>
+  <div class="card"><div class="card-head"><h3>Account</h3></div><div class="card-body"><div id="acc-box" class="note"></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-mini b" onclick="exportAll()">⬇ Download all data (Excel)</button><button class="btn-mini w" id="pw-b" onclick="pwOpen()">🔑 Change password</button><button class="btn-mini w" id="acc-out" onclick="DB.signOut()">Sign out</button></div>
+  <form id="pw-f" style="display:none;margin-top:14px;max-width:420px" onsubmit="pwSave();return false"><input type="text" id="pw_u" autocomplete="username" style="display:none"><div class="field"><label>Present password</label><input type="password" id="pw_0" autocomplete="current-password"></div><div class="field" style="margin-top:10px"><label>New password (8 or more letters or numbers)</label><input type="password" id="pw_1" autocomplete="new-password"></div><div class="field" style="margin-top:10px"><label>New password again</label><input type="password" id="pw_2" autocomplete="new-password"></div><div id="pw-m" class="msg"></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn-mini g" id="pw-s">Save new password</button><button type="button" class="btn-mini w" onclick="pwShut()">Cancel</button></div></form></div></div>
 </div>
 
 <div id="modal-inv-purchase" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:500;align-items:flex-end;justify-content:center;">
@@ -759,6 +760,6 @@ input[type=number],input[type=text],textarea{font-size:16px!important;} /* preve
 <script src="firebase-app-compat.js"></script>
 <script src="firebase-auth-compat.js"></script>
 <script src="firebase-firestore-compat.js"></script>
-<script src="m.js?v=12"></script>
+<script src="m.js?v=13"></script>
 </body>
 </html>
