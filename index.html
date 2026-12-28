@@ -1,32 +1,742 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Teplu DairyOS – Milk Collection</title><meta name="theme-color" content="#1A3A1F"><meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#1A3A1F"><meta name="robots" content="noindex"><title>DairyOS — Production Tracker</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon192.png"><link rel="apple-touch-icon" href="icon192.png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1C1810;--muted:#6E6048;--cream:#FEFAF3;--card:#fff;--line:#E8DFC8;--green:#2A7A45;--deep:#1A3A1F;--amber:#9A6200;--red:#B3261E;--soft:#F1F7F2}
-*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI","Noto Sans Devanagari",sans-serif;background:var(--cream);color:var(--ink)}
-header{background:var(--deep);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}header b{font-size:17px;line-height:1.2;display:block}header small{opacity:.8;font-size:12px}header .sp{flex:1}
-#sync{width:12px;height:12px;border-radius:50%;background:#7CD992;border:0;padding:0}#sync.p{background:#F5C04A}#sync.o{background:#F28B82}
-.wrap{max-width:900px;margin:0 auto;padding:12px 12px 90px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:12px;color:var(--muted);min-height:54px;border-top:3px solid transparent}nav button.on{color:var(--green);font-weight:700;border-top-color:var(--green)}nav i{display:block;font-style:normal;font-size:19px;line-height:1.2}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:14px 0 6px}
-label{display:block;font-size:13px;color:var(--muted);margin-bottom:9px}input,select,textarea{display:block;width:100%;font:inherit;font-size:17px;padding:10px 11px;border:1.5px solid #CFC3A6;border-radius:8px;background:#fff;color:var(--ink);margin-top:3px;min-height:46px}
-input:focus,select:focus,button:focus-visible{outline:3px solid #9CCBAB;outline-offset:1px;border-color:var(--green)}input[readonly]{background:#F6F2E8}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 8px}
-.b{font:inherit;font-weight:600;border:0;border-radius:8px;padding:11px 16px;min-height:46px;background:var(--green);color:#fff;cursor:pointer}.b.l{background:#fff;color:var(--green);border:1.5px solid var(--green)}.b.r{background:#fff;color:var(--red);border:1.5px solid var(--red)}.b.s{padding:6px 11px;min-height:38px;font-size:14px}.b.w{width:100%}.b:disabled{opacity:.45}
-.seg{display:flex;border:1.5px solid var(--green);border-radius:8px;overflow:hidden;margin-bottom:10px}.seg button{flex:1;border:0;background:#fff;color:var(--green);font:inherit;padding:9px 4px;min-height:44px}.seg button.on{background:var(--green);color:#fff;font-weight:700}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>.f{flex:1;min-width:0}.mut{color:var(--muted);font-size:14px}.big{font-size:23px;font-weight:700}.red{color:var(--red)}.grn{color:var(--green)}
-table{width:100%;border-collapse:collapse;font-size:14px}th{font-weight:600;color:var(--muted);font-size:12px;text-align:right;padding:6px 5px;border-bottom:1.5px solid var(--line);white-space:nowrap}td{padding:9px 5px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child,.tl{text-align:left!important}tr.k{cursor:pointer}.sc{overflow-x:auto}tfoot td{font-weight:700;border-top:1.5px solid var(--ink)}
-.li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.li:last-child{border:0}.li .f{flex:1;min-width:0}
-.ban{padding:10px 14px;background:#FFF3D6;color:#5C3D00;font-size:14px}.ban.x{background:#FBE3E1;color:#7A1710}
-.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}.kv b{font-variant-numeric:tabular-nums}.kv.t{font-weight:700;border-top:1.5px solid var(--ink);border-bottom:0}
-.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}.tile{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 12px}.tile span{font-size:13px;color:var(--muted);display:block}@media(min-width:640px){.tiles{grid-template-columns:repeat(4,1fr)}}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;z-index:30;display:none;max-width:92vw;font-size:15px}
-#ov{position:fixed;inset:0;background:rgba(20,15,5,.5);z-index:20;display:none;align-items:flex-end;justify-content:center}#ov.on{display:flex}#dlg{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:16px}@media(min-width:640px){#ov{align-items:center}#dlg{border-radius:14px}}
-#fname{min-height:24px;font-weight:700;font-size:18px;margin:-2px 0 8px}#login{max-width:380px;margin:9vh auto;padding:0 16px}.tag{font-size:12px;padding:2px 7px;border-radius:5px;background:var(--soft);color:var(--green);font-weight:600}
-</style></head><body>
-<div id="root"></div><div id="toast" role="status"></div><div id="ov"><div id="dlg" role="dialog" aria-modal="true"></div></div>
-<script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script>
-<script src="m.js"></script>
-</body></html>
+:root {
+  --ink:    #1C1A16;
+  --brand:  #1A3A1F;   
+  --brand2: #2E6B35;
+  --cream:  #F5F0E8;
+  --amber:  #C8860A;
+  --amber2: #A86E00;
+  --gold:   #F2C46B;
+  --green:  #2E6B35;
+  --lgreen: #E8F2EA;
+  --red:    #C0392B;
+  --lred:   #FDEDEC;
+  --blue:   #1A5276;
+  --lblue:  #D6EAF8;
+  --muted:  #7A7060;
+  --border: #D9D2C5;
+  --surface:#FFFFFF;
+  --surface2:#FAF6EE;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--cream);font-family:DM Sans,system-ui,sans-serif;color:var(--ink);min-height:100vh;font-variant-numeric:tabular-nums;}
+/* HEADER */
+.app-header{background:var(--brand);padding:0 20px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,0.3);}
+.app-logo{width:36px;height:36px;background:var(--amber);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#fff;flex-shrink:0;margin:10px 0;}
+.app-title{color:#fff;font-weight:700;font-size:16px;flex:1;}
+.app-title span{color:var(--gold);display:block;font-size:10px;font-family:DM Sans,system-ui,sans-serif;letter-spacing:2px;font-weight:400;margin-top:1px;}
+.date-pill{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:20px;padding:4px 12px;font-family:DM Sans,system-ui,sans-serif;font-size:11px;color:var(--gold);}
+/* TABS */
+.tabs{display:flex;scroll-snap-type:x proximity;background:var(--brand);border-bottom:2px solid var(--amber);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+input[type=number],input[type=text],textarea{font-size:16px!important;} /* prevents iOS zoom on focus */
+.btn-submit{min-height:48px;} /* larger tap target for submit buttons */
+.tabs::-webkit-scrollbar{display:none;}
+.rpt-btn{background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:14px 12px;font-family:DM Sans,system-ui,sans-serif;font-size:11px;font-weight:600;color:var(--ink);cursor:pointer;text-align:center;-webkit-tap-highlight-color:rgba(200,150,50,0.3);transition:all 0.15s;line-height:1.6;width:100%;}
+.rpt-btn small{font-size:9px;color:var(--muted);font-weight:400;}
+.rpt-btn:active{background:var(--amber2);color:#fff;border-color:var(--amber2);}
+.rpt-table{width:100%;border-collapse:collapse;font-size:11px;font-family:DM Sans,system-ui,sans-serif;}
+.rpt-table th{background:var(--brand);color:#fff;padding:8px 10px;text-align:right;white-space:nowrap;}
+.rpt-table th:first-child{text-align:left;}
+.rpt-table td{padding:7px 10px;border-bottom:1px solid rgba(0,0,0,0.06);text-align:right;white-space:nowrap;}
+.rpt-table td:first-child{text-align:left;font-weight:600;}
+.rpt-table tr:nth-child(even){background:rgba(0,0,0,0.02);}
+.rpt-table tfoot td{background:#f8f5f0;font-weight:700;border-top:2px solid var(--brand);padding:9px 10px;}
+.rpt-table tfoot td:first-child{text-align:left;}
+.prod-btn{background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:10px 6px;font-family:DM Sans,system-ui,sans-serif;font-size:10px;font-weight:600;color:var(--ink);cursor:pointer;text-align:center;-webkit-tap-highlight-color:rgba(200,150,50,0.3);transition:all 0.15s;position:relative;line-height:1.4;min-height:52px;}
+.prod-btn:active,.prod-btn.active-prod{background:var(--amber2);color:#fff;border-color:var(--amber2);}
+.prod-btn.done{border-color:var(--green);background:rgba(45,122,69,0.08);}
+@media(min-width:600px){.prod-btn{font-size:12px;padding:14px 10px;min-height:60px;}}
+.prod-btn.done::after{content:'✓';position:absolute;top:4px;right:6px;font-size:10px;color:var(--green);font-weight:700;}
+.prod-card{display:none;}
+.btn-back{background:none;border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-family:DM Sans,system-ui,sans-serif;font-size:10px;cursor:pointer;color:var(--muted);-webkit-tap-highlight-color:rgba(0,0,0,0.1);}
+.tab{flex:0 0 auto;scroll-snap-align:start;padding:13px 16px;font-size:11px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;color:rgba(255,255,255,0.5);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;border-top:none;border-left:none;border-right:none;margin-bottom:-2px;transition:all 0.2s;font-family:DM Sans,system-ui,sans-serif;-webkit-tap-highlight-color:rgba(200,150,50,0.3);user-select:none;-webkit-user-select:none;min-width:50px;text-align:center;background:transparent;-webkit-appearance:none;appearance:none;outline:none;}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+/* SECTIONS */
+.section{display:none;padding:16px;max-width:900px;margin:0 auto;}
+.section.active{display:block;}
+/* CARDS */
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px;}
+.card-head{background:var(--surface2);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:10px;}
+.card-head h3{font-size:13px;font-weight:700;color:var(--ink);flex:1;}
+.card-head .badge{padding:3px 9px;border-radius:20px;font-family:DM Sans,system-ui,sans-serif;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.badge-cm{background:#D4EDDA;color:#155724;}
+.badge-bm{background:#FFF3CD;color:#7D5A00;}
+.badge-sk{background:var(--lblue);color:var(--blue);}
+.badge-prod{background:var(--lgreen);color:var(--green);}
+.card-body{padding:14px 16px;}
+/* FORM GRID */
+.fg{display:grid;gap:12px;}
+.fg-2{grid-template-columns:1fr 1fr;}
+.fg-3{grid-template-columns:1fr 1fr 1fr;}
+.fg-4{grid-template-columns:1fr 1fr 1fr 1fr;}
+@media(max-width:600px){.fg-2,.fg-3,.fg-4{grid-template-columns:1fr 1fr;}}
+@media(max-width:400px){.fg-3,.fg-4{grid-template-columns:1fr 1fr;}}
+/* FIELDS */
+.field{display:flex;flex-direction:column;gap:4px;}
+.field label{font-family:DM Sans,system-ui,sans-serif;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);}
+.field input,.field select,.field textarea{
+  background:var(--cream);border:1.5px solid var(--border);border-radius:7px;
+  padding:9px 11px;font-family:DM Sans,system-ui,sans-serif;font-size:14px;font-weight:500;
+  color:var(--ink);outline:none;width:100%;
+  -moz-appearance:textfield;transition:border-color 0.15s,box-shadow 0.15s;
+}
+.field input::-webkit-inner-spin-button{-webkit-appearance:none;}
+.field input:focus,.field select:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(200,134,10,0.12);}
+.field textarea{min-height:60px;resize:vertical;font-size:13px;}
+.field .unit{position:relative;}
+.field .unit input{padding-right:36px;}
+.field .unit-label{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-family:DM Sans,system-ui,sans-serif;font-size:9px;color:var(--muted);pointer-events:none;}
+/* PRODUCT ROWS */
+.prod-row{display:grid;grid-template-columns:160px 1fr 1fr 1fr 1fr;gap:10px;align-items:end;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--border);}
+.prod-row:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.prod-label{font-size:12px;font-weight:600;color:var(--ink);padding-bottom:2px;}
+.prod-sub{font-size:10px;color:var(--muted);font-family:DM Sans,system-ui,sans-serif;}
+@media(max-width:600px){.prod-row{grid-template-columns:1fr 1fr;}.prod-row>.field:first-child{grid-column:1/-1;}}
+/* DIVIDERS */
+.divider{display:flex;align-items:center;gap:10px;margin:14px 0;}
+.divider span{font-family:DM Sans,system-ui,sans-serif;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);white-space:nowrap;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+/* SUBMIT BTN */
+.btn-submit{width:100%;padding:15px;background:var(--amber);color:#fff;border:none;border-radius:10px;font-family:DM Sans,system-ui,sans-serif;font-size:15px;font-weight:700;letter-spacing:0.5px;cursor:pointer;transition:background 0.15s,transform 0.1s;box-shadow:0 4px 16px rgba(200,134,10,0.25);margin-top:8px;}
+.btn-submit:hover{background:var(--amber2);color:#fff;}
+.btn-submit:active{transform:scale(0.99);}
+.btn-submit:disabled{opacity:0.6;cursor:not-allowed;}
+/* STATUS BOXES */
+.calc-result{background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:14px;margin-top:14px;display:none;}
+.calc-result.show{display:block;}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px;}
+.stk-table{width:100%;border-collapse:collapse;font-size:12px;}
+.stk-table td,.stk-table th{padding:6px 10px;border-bottom:1px solid rgba(0,0,0,0.05);}
+.stk-table .unit{position:relative;display:flex;align-items:center;}
+.stk-table input[type=number]{width:90px;border:1.5px solid rgba(200,150,50,0.25);border-radius:5px;padding:4px 28px 4px 8px;font-size:11px;font-family:DM Sans,system-ui,sans-serif;background:#fff;color:var(--ink);outline:none;text-align:right;}
+.stk-table input[type=number]:focus{border-color:var(--amber);}
+.stk-table .unit-label{position:absolute;right:6px;font-size:9px;color:var(--muted);pointer-events:none;}
+.stk-name{font-size:11px;font-weight:600;color:var(--ink);min-width:160px;}
+.stk-group-hdr td{border-bottom:none!important;}
+.stk-row:hover{background:rgba(255,248,235,0.5);}
+.ing-row{background:rgba(255,248,235,0.5);border:1px solid rgba(200,150,50,0.15);border-radius:6px;padding:8px 10px;margin-bottom:6px;}
+.ing-name-input{width:100%;border:none;background:transparent;font-family:DM Sans,system-ui,sans-serif;font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;cursor:text;padding:0;outline:none;border-bottom:1px dashed rgba(200,150,50,0.4);}
+.ing-name-input:focus{border-bottom:1px solid var(--accent);background:rgba(255,248,220,0.6);}
+.ing-label{font-family:DM Sans,system-ui,sans-serif;font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;}
+.ing-fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.ing-total-row{display:flex;align-items:center;justify-content:space-between;background:rgba(200,120,20,0.08);border:1px solid rgba(200,120,20,0.2);border-radius:6px;padding:8px 12px;margin-top:4px;margin-bottom:10px;font-family:DM Sans,system-ui,sans-serif;font-size:11px;color:var(--fg);}
+.ing-total-row strong{color:var(--accent);font-size:12px;}
+@media(max-width:500px){.ing-fields{grid-template-columns:1fr 1fr;}}
+@media(max-width:500px){.result-grid{grid-template-columns:1fr 1fr;}}
+.result-box{background:var(--cream);border:1px solid var(--border);border-radius:8px;padding:12px 10px;text-align:center;}
+.result-val{font-family:DM Sans,system-ui,sans-serif;font-size:18px;font-weight:700;color:var(--amber);line-height:1;}
+.result-val.green{color:var(--green);}
+.result-val.red{color:var(--red);}
+.result-label{font-family:DM Sans,system-ui,sans-serif;font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:4px;}
+/* ALERT */
+.alert{padding:11px 14px;border-radius:8px;font-size:12px;font-family:DM Sans,system-ui,sans-serif;margin-top:10px;display:none;}
+.alert.show{display:block;}
+.alert-warn{background:var(--lred);border:1px solid rgba(192,57,43,0.3);color:var(--red);}
+.alert-ok{background:var(--lgreen);border:1px solid rgba(45,122,69,0.3);color:var(--green);}
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--ink);color:#fff;padding:14px 28px;border-radius:10px;font-size:14px;font-weight:600;z-index:9999;opacity:0;transition:opacity 0.3s,transform 0.3s;white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,0.4);pointer-events:none;-webkit-transform:translateX(-50%) translateY(100px);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);-webkit-transform:translateX(-50%) translateY(0);}
+.toast.success::before{content:'✓  ';}
+.toast.error::before{content:'✗  ';}
+/* SETUP SHEET */
+.setup-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--border);}
+.setup-row:last-child{border-bottom:none;}
+.setup-num{width:24px;height:24px;background:var(--amber);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:DM Sans,system-ui,sans-serif;font-size:11px;font-weight:700;color:var(--ink);flex-shrink:0;}
+.setup-text{flex:1;}
+.setup-text b{display:block;font-size:13px;margin-bottom:2px;}
+.setup-text span{font-size:11px;color:var(--muted);}
+.setup-link{color:var(--amber);font-size:12px;font-weight:600;text-decoration:none;}
+/* HISTORY TABLE */
+.hist-table{width:100%;border-collapse:collapse;font-size:12px;}
+.hist-table th{background:var(--brand);color:#fff;padding:8px 10px;text-align:left;font-family:DM Sans,system-ui,sans-serif;font-size:9px;letter-spacing:1px;text-transform:uppercase;}
+.hist-table td{padding:9px 10px;border-bottom:1px solid var(--border);}
+.hist-table tr:last-child td{border-bottom:none;}
+.hist-table tr:nth-child(even) td{background:var(--surface2);}
+/* PAGE TITLE */
+.page-title{font-size:18px;font-weight:700;color:var(--ink);margin-bottom:4px;}
+.page-sub{font-size:12px;color:var(--muted);font-family:DM Sans,system-ui,sans-serif;margin-bottom:16px;}
+/* CONFIG section */
+.config-input{background:var(--cream);border:1.5px solid var(--amber);border-radius:7px;padding:9px 11px;font-family:DM Sans,system-ui,sans-serif;font-size:13px;font-weight:500;color:var(--ink);outline:none;width:100%;}
+.config-input:focus{border-color:var(--amber2);box-shadow:0 0 0 3px rgba(200,134,10,0.12);}
+.tag-info{display:inline-block;background:var(--lblue);color:var(--blue);padding:2px 8px;border-radius:4px;font-family:DM Sans,system-ui,sans-serif;font-size:9px;font-weight:700;letter-spacing:1px;margin-left:6px;}
+</style><style>
+.section{padding-bottom:90px}
+.note{font-size:12px;line-height:1.6;color:var(--muted);margin-bottom:12px}.msg{font-size:12px;margin-top:8px;line-height:1.6}
+.field label{font-size:10.5px!important;letter-spacing:.6px!important}.field input:not([type=file]),.field select,.field textarea{font-size:16px!important}
+.btn-mini{border:none;border-radius:8px;padding:10px 15px;font:700 12px DM Sans,system-ui,sans-serif;color:#fff;cursor:pointer;min-height:42px}.btn-mini.g{background:var(--green)}.btn-mini.b{background:var(--blue)}.btn-mini.a{background:var(--amber2)}.btn-mini.w{background:#fff;color:var(--ink);border:1.5px solid var(--border)}
+.mbar{position:sticky;top:60px;z-index:20;background:var(--cream);display:flex;gap:10px;flex-wrap:wrap;padding:8px 0 10px}
+.seg{display:flex;border:1.5px solid var(--brand2);border-radius:10px;overflow:hidden;flex:1;min-width:220px}.seg button{flex:1;border:0;background:#fff;color:var(--brand2);font:700 14px DM Sans,system-ui,sans-serif;min-height:46px;cursor:pointer}.seg button.on{background:var(--brand2);color:#fff}
+.mbar input{flex:1;min-width:180px;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;font-size:16px;background:#fff;font-family:inherit}
+.vc{margin-bottom:8px}.vc .card-head{cursor:pointer;min-height:50px}.vc .card-head h3{font-size:14px}.vc .code{background:var(--brand);color:#fff;border-radius:6px;padding:2px 8px;margin-right:8px;font-size:12px}.vc .sumv{font-size:12px;color:var(--muted);text-align:right;line-height:1.4}.vc.has .card-head{background:var(--lgreen)}.vc .card-body{display:none}.vc.open .card-body{display:block}.vc.open{border-color:var(--amber)}
+.vc .bmrow,.vc .cmrow{margin-bottom:12px}.costbox{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.7}
+#light{display:inline-block;width:9px;height:9px;border-radius:50%;background:#7CD992}#light.p{background:#F5C04A}#light.o{background:#F28B82}
+#lic-banner .x{background:#FBE3E1;color:#7A1710;padding:10px 14px;font-size:13px;text-align:center}#lic-banner .w{background:#FFF3D6;color:#5C3D00;padding:10px 14px;font-size:13px;text-align:center}
+.gatebox{max-width:380px;margin:9vh auto;padding:0 18px}.gatebox .field{margin-bottom:12px}.stk-table .num{text-align:right;font-size:13px}.stk-table input[type=number]{padding:7px 8px!important;font-size:14px!important}
+.vt{width:100%;border-collapse:collapse;font-size:13px}.vt td,.vt th{padding:8px 6px;border-bottom:1px solid var(--border);text-align:left}.vt tr.off{opacity:.5}
+@media(max-width:600px){.mbar{top:58px}.vc .fg-3,.disp .fg-3,.prod-card>.card>.card-body>.fg-3{grid-template-columns:1fr 1fr 1fr!important;gap:8px}.vc .field input,.disp .field input{padding-left:8px;padding-right:6px}.disp .field label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vc .field .unit input{padding-right:22px}.app-header{padding:6px 12px!important;gap:10px!important}.card-body{padding:12px 11px}}
+#date-banner{background:var(--amber2)}.mbar .btn-mini{min-height:46px}.field label{min-height:0}.vc .field label{min-height:1.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-header{padding:6px 20px}
+.xmilk a{color:var(--green);font-weight:700;font-size:13px;text-decoration:none;display:inline-block;padding:6px 0}.vc select{width:100%}
+.app-logo{background:#fff url(data:image/png;base64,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) center/92% no-repeat!important;color:transparent!important}
+.teplu-full{width:150px;height:200px;border-radius:16px;background:url(data:image/png;base64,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) center/86% 90% no-repeat #fff}
+</style>
+
+</head>
+<body>
+<div id="gate"></div>
+<div id="app" style="display:none">
+<div class="app-header"><div class="app-logo" role="img" aria-label="Teplu"></div><div class="app-title"><b id="biz">DairyOS</b><span>PRODUCTION TRACKER v6</span></div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;"><div style="font-size:9px;color:rgba(255,255,255,0.6);letter-spacing:1px;text-transform:uppercase;"><i id="light" title=""></i> Entry Date</div>
+    <input type="date" id="entry-date" style="background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,200,80,0.6);border-radius:20px;padding:8px 14px;font-size:13px;color:var(--gold);outline:none;cursor:pointer;color-scheme:dark;min-height:40px;min-width:140px;" onclick="try{this.showPicker()}catch(e){}" onchange="onDateChange(this.value)"></div></div>
+<div id="lic-banner"></div>
+<div id="date-banner" style="display:none;color:#fff;text-align:center;padding:7px;font-size:12px;font-weight:700;"></div>
+<div class="tabs">
+  <button class="tab active" id="tab-btn-milk" onclick="showTab('milk',this)">🥛 Milk</button>
+  <button class="tab" id="tab-btn-products" onclick="showTab('products',this)">🚚 Products</button>
+  <button class="tab" id="tab-btn-summary" onclick="showTab('summary',this)">📊 COGS</button>
+  <button class="tab" id="tab-btn-history" onclick="showTab('history',this)">📋 History</button>
+  <button class="tab" id="tab-btn-stock" onclick="showTab('stock',this)">📦 Stock</button>
+  <button class="tab" id="tab-btn-inventory" onclick="showTab('inventory',this)">🏪 Inventory</button>
+  <button class="tab" id="tab-btn-reports" onclick="showTab('reports',this)">📊 Reports</button>
+  <button class="tab" id="tab-btn-setup" onclick="showTab('setup',this)">⚙ Setup</button>
+</div>
+<div class="section active" id="tab-milk">
+  <div class="page-title">Milk Purchase</div><div class="page-sub">Enter the milk collected from each farmer</div>
+  <div class="mbar"><div class="seg" id="sess"><button type="button" onclick="setSess('m')">🌅 Morning</button><button type="button" onclick="setSess('e')">🌇 Evening</button></div>
+  <input id="m-find" placeholder="Farmer code or name" autocomplete="off" oninput="mFind()" onkeydown="if(event.key==='Enter'){event.preventDefault();mFindGo();}"><button class="btn-mini a" onclick="saveMilk()">💾 Save</button></div>
+  <div id="v-cards"></div>
+  
+  <div class="card" style="border-left:4px solid #E65100;">
+    <div class="card-head"><h3>Milk spoilt by us <small style="font-size:10px;color:var(--muted);font-weight:400;">our fault · vendor paid in full</small></h3></div>
+    <div class="card-body">
+      <div class="fg fg-4">
+        <div class="field"><label>Cow spoilt (L)</label><div class="unit"><input type="number" id="our_sp_cm" placeholder="0" step="0.1" min="0"><span class="unit-label">L</span></div></div>
+        <div class="field"><label>Buffalo spoilt (L)</label><div class="unit"><input type="number" id="our_sp_bm" placeholder="0" step="0.1" min="0"><span class="unit-label">L</span></div></div>
+        <div class="field"><label>Reason</label><select id="our_sp_reason" style="width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:8px;padding:8px;font-family:DM Sans,system-ui,sans-serif;font-size:12px;">
+          <option value=""></option><option>Machine / separator</option><option>Held too long / delay</option><option>Chilling / power cut</option><option>Handling / spillage</option><option>Other</option></select></div>
+        <div class="field"><label>Note</label><input type="text" id="our_sp_note" placeholder="what happened" style="width:100%;background:var(--cream);border:1.5px solid var(--border);border-radius:8px;padding:8px;font-family:DM Sans,system-ui,sans-serif;font-size:12px;"></div>
+      </div>
+      <div style="font-family:DM Sans,system-ui,sans-serif;font-size:9.5px;line-height:1.5;margin-top:4px;color:var(--muted);">Milk that went bad after it reached us, through our own fault. The vendor is <b>not</b> docked and COGS is not reduced — the lost litres show up as lower yield, which is the true cost. Recorded so the Milk Reconciliation report shows how much we lose ourselves. If the vendor was docked, use the spoilt boxes in that vendor's section instead.</div>
+    </div>
+  </div>
+  <div class="calc-result" id="milk-totals">
+    <div class="divider"><span>Today's Milk Pool</span></div>
+    <div class="result-grid" id="milk-result-grid"></div>
+  </div>
+  <div id="vr-date-banner" style="margin-bottom:14px;"></div>
+  <div style="margin:-6px 0 14px;"><button type="button" onclick="gfRepriceDay()" style="padding:8px 14px;background:#fff;border:1.5px solid #1565C0;color:#1565C0;border-radius:8px;font-family:DM Sans,system-ui,sans-serif;font-size:11px;font-weight:700;cursor:pointer;">↻ Re-price this day from the rate chart</button>
+    <span style="font-family:DM Sans,system-ui,sans-serif;font-size:10px;color:var(--muted);margin-left:8px;">A saved day keeps the rates it was saved with. Use this after uploading a new chart, then Save.</span>
+    <div id="vr-reprice-status" style="margin-top:8px;font-family:DM Sans,system-ui,sans-serif;font-size:11px;line-height:1.6;"></div></div>
+  <div class="card">
+    <div class="card-head"><div><h3>Cost of Fat</h3>
+      <div style="font-family:DM Sans,system-ui,sans-serif;font-size:10px;color:var(--muted);margin-top:2px;">
+        What each source costs per kg of butterfat — from your own rate chart</div></div>
+      <div class="badge badge-prod">AUTO</div></div>
+    <div class="card-body"><div id="vr-fat-panel"></div>
+      <div id="vr-fat-empty" style="font-family:DM Sans,system-ui,sans-serif;font-size:11px;color:var(--muted);">
+        Enter milk quantities, fat and rates above and this fills in.</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>Cream Separation</h3>
+        <div style="font-size:11px;color:var(--muted);font-family:DM Sans,system-ui,sans-serif;margin-top:2px;">Daily cream separated from CM. It goes into cream stock.</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="fg fg-4">
+        <div class="field"><label>CM Separated (L)</label><div class="unit"><input type="number" id="cream_milk_l" placeholder="0" step="0.1" min="0" oninput="calcCreamSep()"><span class="unit-label">L</span></div></div>
+        <div class="field"><label>Cream Yield (kg) <span style="color:var(--green);font-size:9px;">MANUAL</span></label><div class="unit"><input type="number" id="cream_yield_kg" placeholder="0" step="0.01" min="0" oninput="calcCreamSep()"><span class="unit-label">kg</span></div></div>
+        <div class="field"><label>Cream Fat % <span style="color:var(--green);font-size:9px;">MEASURED</span></label><div class="unit"><input type="number" id="cream_fat_pct" value="59.5" step="0.1" min="20" max="85" oninput="calcCreamSep();gfApplyCreamRate();"><span class="unit-label">%</span></div></div>
+        <div class="field"><label>Std Yield % <small>(5.7%)</small></label><div class="unit"><input type="number" id="cream_std_pct" value="5.7" step="0.1" min="0" oninput="calcCreamSep()"><span class="unit-label">%</span></div></div>
+        <div class="field"><label>Theoretical (kg)</label><div class="unit"><input type="number" id="cream_theor_kg" placeholder="—" readonly style="background:#f5f5f5;color:var(--muted)"><span class="unit-label">kg</span></div></div>
+      </div>
+      <div class="fg fg-3" style="margin-top:8px">
+        <div class="field"><label>Actual Yield %</label><div class="unit"><input type="number" id="cream_actual_pct" placeholder="—" readonly style="background:#f5f5f5;color:var(--muted)"><span class="unit-label">%</span></div></div>
+        <div class="field"><label>Variance (kg)</label><div class="unit"><input type="number" id="cream_var_kg" placeholder="—" readonly style="background:#f5f5f5;color:var(--muted)"><span class="unit-label">kg</span></div></div>
+        <div class="field"><label>Variance %</label><div class="unit"><input type="number" id="cream_var_pct" placeholder="—" readonly style="background:#f5f5f5;color:var(--muted)"><span class="unit-label">%</span></div></div>
+      </div>
+      <div style="font-family:DM Sans,system-ui,sans-serif;font-size:10px;color:var(--muted);margin-top:8px;">
+        ℹ Cream yield is entered manually after weighing. Theoretical = CM qty × Std%. Variance shows actual vs theoretical.
+      </div>
+      <div id="cream_fat_balance" style="font-family:DM Sans,system-ui,sans-serif;font-size:11px;line-height:1.75;margin-top:10px;padding:9px 12px;border:1.5px solid #E5DCCF;border-radius:8px;background:#fff;"></div>
+      <div id="cream_derived_badge" style="font-family:DM Sans,system-ui,sans-serif;font-size:11px;font-weight:700;margin-top:10px;padding:9px 12px;border:1.5px solid #ffe082;border-radius:8px;background:#fff8e1;color:#8a6d00;">
+        ● Cream cost will auto-derive once CM Separated + Cream Yield (and milk rates) are entered — it appears here
+      </div>
+    </div>
+  </div>
+  <button class="btn-submit" onclick="saveMilk()">Save Milk Purchase →</button>
+</div>
+
+<div class="section" id="tab-products">
+  <div class="page-title">Production Entry</div><div class="page-sub">Milk sent out, and what was added to it</div>
+  <div id="milk-balance-panel" style="display:none;margin:0 0 14px;padding:10px 14px;border-radius:10px;font-size:12px;line-height:1.7;"></div>
+  <div id="product-selector" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;max-width:700px;">
+    <button class="prod-btn" id="pbtn-pcm" onclick="selectProduct('pcm')">🐄 Cow Milk (CM)</button><button class="prod-btn" id="pbtn-pbm" onclick="selectProduct('pbm')">🐃 Buffalo Milk (BM)</button></div>
+  <div id="prod-card-pcm" class="prod-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <button onclick="selectProduct(null)" class="btn-back">← Products</button>
+      <span style="font-size:13px;font-weight:700;">🐄 Cow Milk (CM)</span>
+      <button onclick="saveProducts('pcm')" class="btn-mini a">💾 Save</button>
+    </div>
+    <div class="card"><div class="card-head"><h3>Cow Milk (CM)</h3><div class="badge badge-cm">CM</div></div><div class="card-body">
+      <div class="fg fg-3"><div class="field"><label>Available today</label><div class="unit"><input type="number" id="pcm_avail" placeholder="—" readonly style="background:#f5f5f5;color:var(--muted)"><span class="unit-label">L</span></div></div><div class="field"><label>Milk Out (L)</label><div class="unit"><input type="number" id="pcm_out" placeholder="0" step="0.1" min="0"><span class="unit-label">L</span></div></div><div class="field"><label>Left in stock</label><div class="unit"><input type="number" id="pcm_left" placeholder="—" readonly style="background:#f5f5f5;color:var(--muted)"><span class="unit-label">L</span></div></div></div>
+      <div class="divider"><span>Where it went</span></div>
+<div id="pcm_t1_box" class="ing-row disp"><div class="ing-label">🚛 Tanker</div>
+        <div class="fg fg-3"><div class="field"><label>Loaded (L)</label><input type="number" id="pcm_t1_l" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Fat %</label><input type="number" id="pcm_t1_f" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>SNF %</label><input type="number" id="pcm_t1_s" placeholder="0" step="0.01" min="0" inputmode="decimal"></div></div>
+        <div class="fg fg-3" style="margin-top:8px"><div class="field"><label>Received by Customer (L)</label><input type="number" id="pcm_t1_rl" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Customer Fat %</label><input type="number" id="pcm_t1_rf" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Customer SNF %</label><input type="number" id="pcm_t1_rs" placeholder="0" step="0.01" min="0" inputmode="decimal"></div></div>
+        <div class="fg fg-3" style="margin-top:8px"><div class="field"><label>Tanker / slip no.</label><input type="text" id="pcm_t1_no" placeholder=""></div><div class="field"><label>Selling Rs/L</label><input type="number" id="pcm_t1_rt" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div></div></div>
+        <div id="pcm_t1_loss" class="note" style="margin:8px 0 0"></div></div>
+<div id="pcm_t2_box" class="ing-row disp" style="display:none"><div class="ing-label">🚛 Tanker 2</div>
+        <div class="fg fg-3"><div class="field"><label>Loaded (L)</label><input type="number" id="pcm_t2_l" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Fat %</label><input type="number" id="pcm_t2_f" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>SNF %</label><input type="number" id="pcm_t2_s" placeholder="0" step="0.01" min="0" inputmode="decimal"></div></div>
+        <div class="fg fg-3" style="margin-top:8px"><div class="field"><label>Received by Customer (L)</label><input type="number" id="pcm_t2_rl" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Customer Fat %</label><input type="number" id="pcm_t2_rf" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Customer SNF %</label><input type="number" id="pcm_t2_rs" placeholder="0" step="0.01" min="0" inputmode="decimal"></div></div>
+        <div class="fg fg-3" style="margin-top:8px"><div class="field"><label>Tanker / slip no.</label><input type="text" id="pcm_t2_no" placeholder=""></div><div class="field"><label>Selling Rs/L</label><input type="number" id="pcm_t2_rt" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div></div></div>
+        <div id="pcm_t2_loss" class="note" style="margin:8px 0 0"></div></div>
+      <div class="ing-row disp"><div class="ing-label">🧍 Other customers</div>
+        <div id="pcm_c1_box" class="fg fg-3"><div class="field"><label>Customer</label><input type="text" id="pcm_c1_n" placeholder="" list="cust-list"></div><div class="field"><label>Milk (L)</label><input type="number" id="pcm_c1_l" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Selling Rs/L</label><input type="number" id="pcm_c1_r" placeholder="0" step="0.01" min="0" inputmode="decimal"></div></div>
+        <div id="pcm_c2_box" class="fg fg-3" style="display:none;margin-top:8px"><div class="field"><label>Customer 2</label><input type="text" id="pcm_c2_n" placeholder="" list="cust-list"></div><div class="field"><label>Milk (L)</label><input type="number" id="pcm_c2_l" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Selling Rs/L</label><input type="number" id="pcm_c2_r" placeholder="0" step="0.01" min="0" inputmode="decimal"></div></div>
+        <div id="pcm_c3_box" class="fg fg-3" style="display:none;margin-top:8px"><div class="field"><label>Customer 3</label><input type="text" id="pcm_c3_n" placeholder="" list="cust-list"></div><div class="field"><label>Milk (L)</label><input type="number" id="pcm_c3_l" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Selling Rs/L</label><input type="number" id="pcm_c3_r" placeholder="0" step="0.01" min="0" inputmode="decimal"></div></div>
+        <div id="pcm_c4_box" class="fg fg-3" style="display:none;margin-top:8px"><div class="field"><label>Customer 4</label><input type="text" id="pcm_c4_n" placeholder="" list="cust-list"></div><div class="field"><label>Milk (L)</label><input type="number" id="pcm_c4_l" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Selling Rs/L</label><input type="number" id="pcm_c4_r" placeholder="0" step="0.01" min="0" inputmode="decimal"></div></div>
+        <div id="pcm_c5_box" class="fg fg-3" style="display:none;margin-top:8px"><div class="field"><label>Customer 5</label><input type="text" id="pcm_c5_n" placeholder="" list="cust-list"></div><div class="field"><label>Milk (L)</label><input type="number" id="pcm_c5_l" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Selling Rs/L</label><input type="number" id="pcm_c5_r" placeholder="0" step="0.01" min="0" inputmode="decimal"></div></div>
+        <div id="pcm_c6_box" class="fg fg-3" style="display:none;margin-top:8px"><div class="field"><label>Customer 6</label><input type="text" id="pcm_c6_n" placeholder="" list="cust-list"></div><div class="field"><label>Milk (L)</label><input type="number" id="pcm_c6_l" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Selling Rs/L</label><input type="number" id="pcm_c6_r" placeholder="0" step="0.01" min="0" inputmode="decimal"></div></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn-mini w" onclick="dispMore('pcm','c')">+ Another customer</button><button type="button" class="btn-mini w" onclick="dispMore('pcm','t')">+ Second tanker</button></div>
+      <div class="note" style="margin:8px 0 0">When you fill these, Milk Out adds up by itself. When the customer tells you what he received, open the day the tanker was loaded, fill the Received by Customer row and save again.</div>
+      <div class="divider"><span>Ingredients</span></div>
+      <div class="ing-row"><div class="ing-label" id="pcm_ing1_lab">Ingredient 1</div><input type="hidden" id="pcm_ing1_name"><div class="ing-fields">
+        <div class="field"><label>Qty</label><div class="unit"><input type="number" id="pcm_ing1_qty" placeholder="0" step="0.001" min="0" oninput="calcIngAmt('pcm_ing1_qty','pcm_ing1_rate','pcm_ing1_amt','pcm')"><span class="unit-label"><span class="ingu1">kg</span></span></div></div>
+        <div class="field"><label>Rate (from Setup)</label><div class="unit"><input type="number" id="pcm_ing1_rate" placeholder="0" step="0.01" min="0" oninput="calcIngAmt('pcm_ing1_qty','pcm_ing1_rate','pcm_ing1_amt','pcm')"><span class="unit-label">Rs</span></div></div>
+        <div class="field"><label>Amount (Rs)</label><div class="unit"><input type="number" id="pcm_ing1_amt" placeholder="—" readonly style="background:#f5f5f5;color:var(--muted)"><span class="unit-label">Rs</span></div></div></div></div>
+      <div class="ing-row"><div class="ing-label" id="pcm_ing2_lab">Ingredient 2</div><input type="hidden" id="pcm_ing2_name"><div class="ing-fields">
+        <div class="field"><label>Qty</label><div class="unit"><input type="number" id="pcm_ing2_qty" placeholder="0" step="0.001" min="0" oninput="calcIngAmt('pcm_ing2_qty','pcm_ing2_rate','pcm_ing2_amt','pcm')"><span class="unit-label"><span class="ingu2">kg</span></span></div></div>
+        <div class="field"><label>Rate (from Setup)</label><div class="unit"><input type="number" id="pcm_ing2_rate" placeholder="0" step="0.01" min="0" oninput="calcIngAmt('pcm_ing2_qty','pcm_ing2_rate','pcm_ing2_amt','pcm')"><span class="unit-label">Rs</span></div></div>
+        <div class="field"><label>Amount (Rs)</label><div class="unit"><input type="number" id="pcm_ing2_amt" placeholder="—" readonly style="background:#f5f5f5;color:var(--muted)"><span class="unit-label">Rs</span></div></div></div></div>
+      <div class="ing-row"><div class="ing-label" id="pcm_ing3_lab">Ingredient 3</div><input type="hidden" id="pcm_ing3_name"><div class="ing-fields">
+        <div class="field"><label>Qty</label><div class="unit"><input type="number" id="pcm_ing3_qty" placeholder="0" step="0.001" min="0" oninput="calcIngAmt('pcm_ing3_qty','pcm_ing3_rate','pcm_ing3_amt','pcm')"><span class="unit-label"><span class="ingu3">kg</span></span></div></div>
+        <div class="field"><label>Rate (from Setup)</label><div class="unit"><input type="number" id="pcm_ing3_rate" placeholder="0" step="0.01" min="0" oninput="calcIngAmt('pcm_ing3_qty','pcm_ing3_rate','pcm_ing3_amt','pcm')"><span class="unit-label">Rs</span></div></div>
+        <div class="field"><label>Amount (Rs)</label><div class="unit"><input type="number" id="pcm_ing3_amt" placeholder="—" readonly style="background:#f5f5f5;color:var(--muted)"><span class="unit-label">Rs</span></div></div></div></div>
+      <div class="ing-total-row"><span>Total Ingredients Cost</span><strong><span id="pcm_ing_total">Rs 0.00</span></strong><input type="hidden" id="pcm_ing_cost" value="0"></div>
+      <div id="pcm_cost" class="costbox"></div>
+      <div class="field" style="margin-top:10px"><label>Notes</label><textarea id="pcm_notes" placeholder="Tanker or can number, buyer, slip number..."></textarea></div>
+    </div></div></div>
+  <div id="prod-card-pbm" class="prod-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <button onclick="selectProduct(null)" class="btn-back">← Products</button>
+      <span style="font-size:13px;font-weight:700;">🐃 Buffalo Milk (BM)</span>
+      <button onclick="saveProducts('pbm')" class="btn-mini a">💾 Save</button>
+    </div>
+    <div class="card"><div class="card-head"><h3>Buffalo Milk (BM)</h3><div class="badge badge-bm">BM</div></div><div class="card-body">
+      <div class="fg fg-3"><div class="field"><label>Available today</label><div class="unit"><input type="number" id="pbm_avail" placeholder="—" readonly style="background:#f5f5f5;color:var(--muted)"><span class="unit-label">L</span></div></div><div class="field"><label>Milk Out (L)</label><div class="unit"><input type="number" id="pbm_out" placeholder="0" step="0.1" min="0"><span class="unit-label">L</span></div></div><div class="field"><label>Left in stock</label><div class="unit"><input type="number" id="pbm_left" placeholder="—" readonly style="background:#f5f5f5;color:var(--muted)"><span class="unit-label">L</span></div></div></div>
+      <div class="divider"><span>Where it went</span></div>
+<div id="pbm_t1_box" class="ing-row disp"><div class="ing-label">🚛 Tanker</div>
+        <div class="fg fg-3"><div class="field"><label>Loaded (L)</label><input type="number" id="pbm_t1_l" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Fat %</label><input type="number" id="pbm_t1_f" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>SNF %</label><input type="number" id="pbm_t1_s" placeholder="0" step="0.01" min="0" inputmode="decimal"></div></div>
+        <div class="fg fg-3" style="margin-top:8px"><div class="field"><label>Received by Customer (L)</label><input type="number" id="pbm_t1_rl" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Customer Fat %</label><input type="number" id="pbm_t1_rf" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Customer SNF %</label><input type="number" id="pbm_t1_rs" placeholder="0" step="0.01" min="0" inputmode="decimal"></div></div>
+        <div class="fg fg-3" style="margin-top:8px"><div class="field"><label>Tanker / slip no.</label><input type="text" id="pbm_t1_no" placeholder=""></div><div class="field"><label>Selling Rs/L</label><input type="number" id="pbm_t1_rt" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div></div></div>
+        <div id="pbm_t1_loss" class="note" style="margin:8px 0 0"></div></div>
+<div id="pbm_t2_box" class="ing-row disp" style="display:none"><div class="ing-label">🚛 Tanker 2</div>
+        <div class="fg fg-3"><div class="field"><label>Loaded (L)</label><input type="number" id="pbm_t2_l" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Fat %</label><input type="number" id="pbm_t2_f" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>SNF %</label><input type="number" id="pbm_t2_s" placeholder="0" step="0.01" min="0" inputmode="decimal"></div></div>
+        <div class="fg fg-3" style="margin-top:8px"><div class="field"><label>Received by Customer (L)</label><input type="number" id="pbm_t2_rl" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Customer Fat %</label><input type="number" id="pbm_t2_rf" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Customer SNF %</label><input type="number" id="pbm_t2_rs" placeholder="0" step="0.01" min="0" inputmode="decimal"></div></div>
+        <div class="fg fg-3" style="margin-top:8px"><div class="field"><label>Tanker / slip no.</label><input type="text" id="pbm_t2_no" placeholder=""></div><div class="field"><label>Selling Rs/L</label><input type="number" id="pbm_t2_rt" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div></div></div>
+        <div id="pbm_t2_loss" class="note" style="margin:8px 0 0"></div></div>
+      <div class="ing-row disp"><div class="ing-label">🧍 Other customers</div>
+        <div id="pbm_c1_box" class="fg fg-3"><div class="field"><label>Customer</label><input type="text" id="pbm_c1_n" placeholder="" list="cust-list"></div><div class="field"><label>Milk (L)</label><input type="number" id="pbm_c1_l" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Selling Rs/L</label><input type="number" id="pbm_c1_r" placeholder="0" step="0.01" min="0" inputmode="decimal"></div></div>
+        <div id="pbm_c2_box" class="fg fg-3" style="display:none;margin-top:8px"><div class="field"><label>Customer 2</label><input type="text" id="pbm_c2_n" placeholder="" list="cust-list"></div><div class="field"><label>Milk (L)</label><input type="number" id="pbm_c2_l" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Selling Rs/L</label><input type="number" id="pbm_c2_r" placeholder="0" step="0.01" min="0" inputmode="decimal"></div></div>
+        <div id="pbm_c3_box" class="fg fg-3" style="display:none;margin-top:8px"><div class="field"><label>Customer 3</label><input type="text" id="pbm_c3_n" placeholder="" list="cust-list"></div><div class="field"><label>Milk (L)</label><input type="number" id="pbm_c3_l" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Selling Rs/L</label><input type="number" id="pbm_c3_r" placeholder="0" step="0.01" min="0" inputmode="decimal"></div></div>
+        <div id="pbm_c4_box" class="fg fg-3" style="display:none;margin-top:8px"><div class="field"><label>Customer 4</label><input type="text" id="pbm_c4_n" placeholder="" list="cust-list"></div><div class="field"><label>Milk (L)</label><input type="number" id="pbm_c4_l" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Selling Rs/L</label><input type="number" id="pbm_c4_r" placeholder="0" step="0.01" min="0" inputmode="decimal"></div></div>
+        <div id="pbm_c5_box" class="fg fg-3" style="display:none;margin-top:8px"><div class="field"><label>Customer 5</label><input type="text" id="pbm_c5_n" placeholder="" list="cust-list"></div><div class="field"><label>Milk (L)</label><input type="number" id="pbm_c5_l" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Selling Rs/L</label><input type="number" id="pbm_c5_r" placeholder="0" step="0.01" min="0" inputmode="decimal"></div></div>
+        <div id="pbm_c6_box" class="fg fg-3" style="display:none;margin-top:8px"><div class="field"><label>Customer 6</label><input type="text" id="pbm_c6_n" placeholder="" list="cust-list"></div><div class="field"><label>Milk (L)</label><input type="number" id="pbm_c6_l" placeholder="0" step="0.01" min="0" inputmode="decimal"></div><div class="field"><label>Selling Rs/L</label><input type="number" id="pbm_c6_r" placeholder="0" step="0.01" min="0" inputmode="decimal"></div></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn-mini w" onclick="dispMore('pbm','c')">+ Another customer</button><button type="button" class="btn-mini w" onclick="dispMore('pbm','t')">+ Second tanker</button></div>
+      <div class="note" style="margin:8px 0 0">When you fill these, Milk Out adds up by itself. When the customer tells you what he received, open the day the tanker was loaded, fill the Received by Customer row and save again.</div>
+      <div class="divider"><span>Ingredients</span></div>
+      <div class="ing-row"><div class="ing-label" id="pbm_ing1_lab">Ingredient 1</div><input type="hidden" id="pbm_ing1_name"><div class="ing-fields">
+        <div class="field"><label>Qty</label><div class="unit"><input type="number" id="pbm_ing1_qty" placeholder="0" step="0.001" min="0" oninput="calcIngAmt('pbm_ing1_qty','pbm_ing1_rate','pbm_ing1_amt','pbm')"><span class="unit-label"><span class="ingu1">kg</span></span></div></div>
+        <div class="field"><label>Rate (from Setup)</label><div class="unit"><input type="number" id="pbm_ing1_rate" placeholder="0" step="0.01" min="0" oninput="calcIngAmt('pbm_ing1_qty','pbm_ing1_rate','pbm_ing1_amt','pbm')"><span class="unit-label">Rs</span></div></div>
+        <div class="field"><label>Amount (Rs)</label><div class="unit"><input type="number" id="pbm_ing1_amt" placeholder="—" readonly style="background:#f5f5f5;color:var(--muted)"><span class="unit-label">Rs</span></div></div></div></div>
+      <div class="ing-row"><div class="ing-label" id="pbm_ing2_lab">Ingredient 2</div><input type="hidden" id="pbm_ing2_name"><div class="ing-fields">
+        <div class="field"><label>Qty</label><div class="unit"><input type="number" id="pbm_ing2_qty" placeholder="0" step="0.001" min="0" oninput="calcIngAmt('pbm_ing2_qty','pbm_ing2_rate','pbm_ing2_amt','pbm')"><span class="unit-label"><span class="ingu2">kg</span></span></div></div>
+        <div class="field"><label>Rate (from Setup)</label><div class="unit"><input type="number" id="pbm_ing2_rate" placeholder="0" step="0.01" min="0" oninput="calcIngAmt('pbm_ing2_qty','pbm_ing2_rate','pbm_ing2_amt','pbm')"><span class="unit-label">Rs</span></div></div>
+        <div class="field"><label>Amount (Rs)</label><div class="unit"><input type="number" id="pbm_ing2_amt" placeholder="—" readonly style="background:#f5f5f5;color:var(--muted)"><span class="unit-label">Rs</span></div></div></div></div>
+      <div class="ing-row"><div class="ing-label" id="pbm_ing3_lab">Ingredient 3</div><input type="hidden" id="pbm_ing3_name"><div class="ing-fields">
+        <div class="field"><label>Qty</label><div class="unit"><input type="number" id="pbm_ing3_qty" placeholder="0" step="0.001" min="0" oninput="calcIngAmt('pbm_ing3_qty','pbm_ing3_rate','pbm_ing3_amt','pbm')"><span class="unit-label"><span class="ingu3">kg</span></span></div></div>
+        <div class="field"><label>Rate (from Setup)</label><div class="unit"><input type="number" id="pbm_ing3_rate" placeholder="0" step="0.01" min="0" oninput="calcIngAmt('pbm_ing3_qty','pbm_ing3_rate','pbm_ing3_amt','pbm')"><span class="unit-label">Rs</span></div></div>
+        <div class="field"><label>Amount (Rs)</label><div class="unit"><input type="number" id="pbm_ing3_amt" placeholder="—" readonly style="background:#f5f5f5;color:var(--muted)"><span class="unit-label">Rs</span></div></div></div></div>
+      <div class="ing-total-row"><span>Total Ingredients Cost</span><strong><span id="pbm_ing_total">Rs 0.00</span></strong><input type="hidden" id="pbm_ing_cost" value="0"></div>
+      <div id="pbm_cost" class="costbox"></div>
+      <div class="field" style="margin-top:10px"><label>Notes</label><textarea id="pbm_notes" placeholder="Tanker or can number, buyer, slip number..."></textarea></div>
+    </div></div></div>
+  <button class="btn-submit" id="btn-submit-all" onclick="saveProducts()" style="background:var(--green);margin-top:12px;">✅ Submit All Production Data →</button>
+  <datalist id="cust-list"></datalist>
+</div>
+<div class="section" id="tab-summary">
+  <div class="page-title" id="summary-title">COGS</div>
+  <div class="page-sub" id="summary-sub">Auto-calculated from selected date entries</div>
+  <div id="summary-content">
+    <div class="card">
+      <div class="card-body" style="text-align:center;padding:40px;color:var(--muted);">
+        <div style="font-size:32px;margin-bottom:12px;">📊</div>
+        <div style="font-family:DM Sans,system-ui,sans-serif;font-size:12px;letter-spacing:1px;">Enter milk and milk out to see today's COGS</div>
+      </div>
+    </div>
+  </div>
+  <button class="btn-submit" onclick="calculateAndShowSummary()" style="background:var(--green);color:#fff;">🔄 Recalculate Now</button>
+  <div class="card" id="cs-card" style="margin-top:16px;">
+    <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+      <h3>📒 COGS — by date range &amp; product</h3>
+      <span style="font-family:DM Sans,system-ui,sans-serif;font-size:11px;color:var(--muted);">From the saved days</span>
+    </div>
+    <div class="card-body">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;font-family:DM Sans,system-ui,sans-serif;font-size:11px;">
+        <label style="display:flex;flex-direction:column;gap:3px;">Quick range
+          <select id="cs-quick" onchange="csQuick(this.value)" style="padding:7px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:12px;">
+            <option value="entry">Entry date</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option>
+            <option value="month">This month</option><option value="lastmonth">Last month</option><option value="custom">Custom</option>
+          </select></label>
+        <label style="display:flex;flex-direction:column;gap:3px;">From
+          <input type="date" id="cs-from" onchange="document.getElementById('cs-quick').value='custom'" style="padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:12px;"></label>
+        <label style="display:flex;flex-direction:column;gap:3px;">To
+          <input type="date" id="cs-to" onchange="document.getElementById('cs-quick').value='custom'" style="padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:12px;"></label>
+        <button id="cs-load-btn" onclick="csLoad()" style="background:var(--brand);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-weight:700;font-size:12px;cursor:pointer;">Load</button>
+        <label style="display:flex;align-items:center;gap:5px;margin-left:auto;"><input type="checkbox" id="cs-allcols" onchange="csRender()"> Show all columns</label>
+      </div>
+      <div id="cs-prods" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;"></div>
+      <div id="cs-out" style="margin-top:12px;font-family:DM Sans,system-ui,sans-serif;font-size:12px;color:var(--muted);">Pick a date range and press Load.</div>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="tab-history"><div class="page-title">History</div><div class="page-sub">Last 60 days. Press Correct to see or change a day.</div><div class="card"><div class="card-body" id="history-body" style="overflow-x:auto"></div></div></div>
+<div class="section" id="tab-stock">
+  <div class="page-title">Daily Stock Register</div>
+  <div class="page-sub">Worked out by itself from the Milk and Products tabs. Opening is the previous day's closing.</div>
+  <div class="card"><div class="card-head"><h3>Stock — <span id="stock-date-label" style="color:var(--amber2)"></span></h3><button class="btn-mini g" onclick="saveStock()">💾 Save</button></div>
+  <div class="card-body" style="overflow-x:auto;padding:0;"><table class="stk-table"><thead><tr style="background:var(--brand);color:#fff;"><th style="text-align:left;padding:9px 10px;">Item</th><th style="text-align:right;padding:9px 10px;">Opening</th><th style="text-align:right;padding:9px 10px;">+ In</th><th style="text-align:right;padding:9px 10px;">− Separated</th><th style="text-align:right;padding:9px 10px;">− Spoilt by us</th><th style="text-align:right;padding:9px 10px;">− Milk out / Sold</th><th style="text-align:right;padding:9px 10px;">= Closing</th><th style="text-align:right;padding:9px 10px;">Measured</th><th style="text-align:right;padding:9px 10px;">Difference</th></tr></thead><tbody id="stk-body"></tbody></table></div></div>
+  <div class="card"><div class="card-body" style="font-size:12px;line-height:1.7;color:var(--muted);">
+    <b style="color:var(--ink)">Closing</b> = opening + in − separated − spoilt − milk out. You do not type it.<br>
+    <b style="color:var(--ink)">Measured</b> is optional. If you dip the tank at night, type what is really there: the next day opens with that figure and the difference shows as milk lost.<br>
+    <b style="color:var(--ink)">Starting for the first time?</b> Open the day before your first day and type the milk already in the tank under Measured.</div></div>
+</div>
+<div class="section" id="tab-inventory">
+  <div class="page-title">🏪 Inventory Management</div>
+  <div class="page-sub">Ingredient stock · use is taken from the Products tab · reorder alert at 70% used</div>
+  <div id="inv-alert-banner" style="display:none;background:#C0392B;color:#fff;border-radius:10px;padding:12px 16px;margin-bottom:14px;">
+    <div style="font-weight:700;font-size:13px;margin-bottom:4px;">⚠ REORDER ALERTS</div>
+    <div id="inv-alert-list" style="font-size:12px;line-height:1.8;"></div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+    <button onclick="showAddPurchase()" style="background:#1a3a2a;color:#fff;border:none;padding:10px 16px;border-radius:8px;font-family:DM Sans,system-ui,sans-serif;font-size:10px;font-weight:700;cursor:pointer;letter-spacing:1px;">+ ADD PURCHASE</button>
+    <div style="font-family:DM Sans,system-ui,sans-serif;font-size:9px;color:#888;padding:4px 0;">&#10003; Stock = last count + purchases − use</div>
+  </div>
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-head" style="background:linear-gradient(135deg,#1a3a2a,#2d5a3d);">
+      <h3 style="color:#fff;margin:0;">🧪 Ingredients Stock</h3>
+    </div>
+    <div class="card-body" style="padding:0;overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-family:DM Sans,system-ui,sans-serif;font-size:11px;">
+        <thead>
+          <tr style="background:var(--brand);color:#fff;">
+            <th style="padding:9px 12px;text-align:left;min-width:180px;">Ingredient</th>
+            <th style="padding:9px 10px;text-align:center;">Unit</th>
+            <th style="padding:9px 10px;text-align:right;">Opening</th>
+            <th style="padding:9px 10px;text-align:right;">Purchased</th>
+            <th style="padding:9px 10px;text-align:right;">Consumed</th>
+            <th style="padding:9px 10px;text-align:right;min-width:100px;">Current Stock</th>
+            <th style="padding:9px 10px;text-align:center;">Status</th>
+            <th style="padding:9px 10px;text-align:center;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="inv-ing-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>📋 Purchase Log</h3></div>
+    <div class="card-body" style="padding:0;overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-family:DM Sans,system-ui,sans-serif;font-size:11px;">
+        <thead>
+          <tr style="background:var(--brand);color:#fff;">
+            <th style="padding:8px 12px;text-align:left;">Date</th>
+            <th style="padding:8px 10px;text-align:left;">Item</th>
+            <th style="padding:8px 10px;text-align:right;">Qty</th>
+            <th style="padding:8px 10px;text-align:left;">Unit</th>
+            <th style="padding:8px 10px;text-align:right;">Rate (₹)</th>
+            <th style="padding:8px 10px;text-align:right;">Amount (₹)</th>
+            <th style="padding:8px 10px;text-align:left;">Supplier</th>
+            <th style="padding:8px 10px;text-align:center;">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="inv-purchase-log"></tbody>
+      </table>
+      <div id="inv-purchase-empty" style="text-align:center;padding:24px;color:#999;font-family:DM Sans,system-ui,sans-serif;font-size:11px;display:none;">No purchases recorded yet</div>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="tab-reports">
+  <div class="page-title">Reports</div>
+  <div class="page-sub">Choose the dates, then the report</div>
+  <div class="card">
+    <div class="card-body">
+      <div class="fg fg-3">
+        <div class="field">
+          <label>From Date</label>
+          <input type="date" id="rpt-from" style="background:var(--cream);border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-family:DM Sans,system-ui,sans-serif;font-size:12px;color:var(--ink);width:100%;color-scheme:light;" onclick="try{this.showPicker()}catch(e){}" onchange="document.getElementById('rpt-quick').value='';validateDateRange()">
+        </div>
+        <div class="field">
+          <label>To Date</label>
+          <input type="date" id="rpt-to" style="background:var(--cream);border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-family:DM Sans,system-ui,sans-serif;font-size:12px;color:var(--ink);width:100%;color-scheme:light;" onclick="try{this.showPicker()}catch(e){}" onchange="document.getElementById('rpt-quick').value='';validateDateRange()">
+        </div>
+        <div class="field">
+          <label>Quick Select</label>
+          <select id="rpt-quick" onchange="setReportDateRange(this.value)" style="background:var(--cream);border:1.5px solid var(--border);border-radius:8px;padding:8px 10px;font-family:DM Sans,system-ui,sans-serif;font-size:12px;color:var(--ink);width:100%;">
+            <option value="">Custom</option>
+            <option value="7">Last 7 days</option>
+            <option value="10">Last 10 days</option>
+            <option value="15">Last 15 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="month">This month</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+  <style>.gf-old::after{content:attr(data-old);margin-left:4px;color:var(--muted);font-size:9px;text-decoration:line-through;}</style>
+  <div class="card" id="gf-pay-card"><div class="card-body">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+      <div style="font-weight:700;">💵 Milk payments made</div>
+      <label style="font-family:DM Sans,system-ui,sans-serif;font-size:10px;color:var(--muted);">Payment cycle <input type="number" id="gfp-cycle" min="1" max="31" step="1" style="width:52px;padding:3px 5px;border:1.5px solid var(--border);border-radius:6px;font-size:11px;" onchange="gfPaySetCycle(this.value)"> days</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button id="gf-liab-btn" onclick="gfMilkLiabilities()" style="background:#8B1A1A;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-family:DM Sans,system-ui,sans-serif;font-size:10px;cursor:pointer;">📊 Milk liabilities till date</button>
+        <button onclick="gfPayToggleForm()" style="background:var(--green);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-family:DM Sans,system-ui,sans-serif;font-size:10px;cursor:pointer;">+ Record a payment</button>
+        <button onclick="dedToggle()" style="background:var(--amber2);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-family:DM Sans,system-ui,sans-serif;font-size:10px;cursor:pointer;">− Add a deduction</button>
+      </div>
+    </div>
+    <div id="gf-pay-status" style="margin-top:8px;"></div>
+    <div id="gf-pay-form" style="display:none;margin-top:10px;border-top:1px dashed var(--border);padding-top:10px;">
+      <div class="fg fg-3">
+        <div class="field"><label>Farmer / vendor</label><select id="gfp-vendor" onchange="gfPayFormDefaults()"></select></div>
+        <div class="field"><label>Milk from</label><input type="date" id="gfp-from" onclick="try{this.showPicker()}catch(e){}"></div>
+        <div class="field"><label>Milk to (paid up to)</label><input type="date" id="gfp-to" onclick="try{this.showPicker()}catch(e){}"></div>
+        <div class="field"><label>Amount paid (₹)</label><input type="number" id="gfp-amt" step="0.01" min="0"></div>
+        <div class="field"><label>Paid on</label><input type="date" id="gfp-on" onclick="try{this.showPicker()}catch(e){}"></div>
+        <div class="field"><label>Mode / reference (UPI, cash, cheque no.)</label><input type="text" id="gfp-note"></div>
+      </div>
+      <div id="gfp-msg" style="font-family:DM Sans,system-ui,sans-serif;font-size:11px;margin-top:6px;"></div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button onclick="gfPaySave()" style="background:var(--green);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-family:DM Sans,system-ui,sans-serif;font-size:11px;font-weight:700;cursor:pointer;">Save payment</button>
+        <button onclick="gfPayToggleForm(false)" style="background:none;border:1.5px solid var(--border);border-radius:8px;padding:8px 16px;font-family:DM Sans,system-ui,sans-serif;font-size:11px;cursor:pointer;">Cancel</button>
+      </div>
+    </div>
+    <div id="ded-form" style="display:none;margin-top:10px;border-top:1px dashed var(--border);padding-top:10px;"><div class="fg fg-3"><div class="field"><label>Farmer / vendor</label><select id="ded-vendor"></select></div><div class="field"><label>Date</label><input type="date" id="ded-on"></div><div class="field"><label>For</label><select id="ded-type"><option>Cattle feed</option><option>Advance</option><option>Loan</option><option>Other</option></select></div><div class="field"><label>Amount (₹)</label><input type="number" id="ded-amt" step="0.01" min="0"></div><div class="field"><label>Note</label><input type="text" id="ded-note"></div></div><div id="ded-msg" class="msg"></div><div style="display:flex;gap:8px;margin-top:8px;"><button class="btn-mini g" onclick="dedSave()">Save deduction</button><button class="btn-mini w" onclick="dedToggle(false)">Close</button></div></div>
+    <div id="gf-pay-hist" style="margin-top:8px;"></div><div id="ded-hist"></div>
+  </div></div>
+  <div id="rpt-date-warn" style="display:none;background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:8px 12px;font-family:DM Sans,system-ui,sans-serif;font-size:11px;color:#856404;margin-bottom:10px;"></div>
+  <div class="card"><div class="card-body"><div style="font-weight:700;margin-bottom:8px;">🚜 Milk payment, farmer / vendor wise</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;"><div class="field" style="flex:2;min-width:200px;"><select id="rpt-vendor"></select></div>
+    <button class="btn-mini g" onclick="generateReport('vendor:'+document.getElementById('rpt-vendor').value)">Show payment</button>
+    <button class="btn-mini b" onclick="generateReport('vendorall')">All farmers in one list</button></div></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+    <button class="rpt-btn" onclick="generateReport('ratecheck')" ontouchstart="" style="grid-column:1/-1;background:rgba(21,101,192,0.06);border-color:rgba(21,101,192,0.4);">
+      🔎 Rate Check<br><small>Saved milk rates vs your rate chart for each day · shows which days were priced on an older setting</small>
+    </button>
+    <button class="rpt-btn" onclick="generateReport('milksummary')" ontouchstart="">
+      🥛 Milk Summary<br><small>All farmers, daily totals</small>
+    </button>
+    <button class="rpt-btn" onclick="generateMilkReconReport()" ontouchstart="" style="border-color:#C62828;">
+      ⚖ Milk Reconciliation<br><small>Milk in against milk out and stock: what is missing</small>
+    </button>
+    <button class="rpt-btn" onclick="generateTankerReport()" style="border-color:#C62828;">
+      🚛 Tanker Fat / SNF Loss<br><small>Collected, loaded and received by customer: what was lost, in kg and ₹</small>
+    </button>
+    <button class="rpt-btn" onclick="generateNeftReport()">
+      🏦 Bank Payment File (NEFT)<br><small>Excel for the bank: account, IFSC and amount payable to each farmer</small>
+    </button>
+    <button class="rpt-btn" onclick="generateSalesReport()">
+      💰 Milk Sales<br><small>Tanker and other customers: litres, amount and margin</small>
+    </button>
+    <button class="rpt-btn" onclick="generateReport('production')" ontouchstart="">
+      🚚 Milk Out Summary<br><small>Cow and buffalo milk sent out, day wise</small>
+    </button>
+    <button class="rpt-btn" onclick="generateReport('cogs')" ontouchstart="">
+      💰 COGS Summary<br><small>Cost per litre, cow and buffalo</small>
+    </button>
+    <button class="rpt-btn" onclick="generateReport('avgcogs')" ontouchstart="" style="grid-column:1/-1;background:rgba(230,126,34,0.08);border-color:rgba(230,126,34,0.45);">
+      📊 Avg COGS / litre — for quotes<br><small>Weighted average cost per litre · one date or a range</small>
+    </button>
+    <button class="rpt-btn" onclick="generateReport('milkquality')" ontouchstart="" style="grid-column:1/-1;background:rgba(192,57,43,0.06);border-color:rgba(192,57,43,0.4);">
+      ⚠️ Milk Quality / Spoilage<br><small>Dates with spoilt/rejected milk &amp; quality notes — spot weather-driven spoilage</small>
+    </button>
+    <button class="rpt-btn" onclick="generateCreamReport()" ontouchstart="" style="grid-column:1/-1;background:rgba(46,125,50,0.06);border-color:rgba(46,125,50,0.35);">
+      🫙 Cream Reconciliation<br><small>Opening + made − sold = in stock, day wise</small>
+    </button>
+    <button class="rpt-btn" onclick="generateCreamFatReport()" ontouchstart="" style="grid-column:1/-1;background:rgba(230,126,34,0.07);border-color:rgba(230,126,34,0.4);">
+      🧈 Cream Fat % (actual)<br><small>Daily cream fat worked out from your separation</small>
+    </button>
+    <button class="rpt-btn" onclick="generateFatCostReport()" ontouchstart="" style="grid-column:1/-1;background:rgba(155,89,182,0.07);border-color:rgba(155,89,182,0.45);">
+      🧮 Cream, Fat &amp; SNF Cost<br><small>Daily cost of cream per kg, and what a kg of fat and a kg of SNF cost you</small>
+    </button>
+  </div>
+  <div id="rpt-output" style="display:none;">
+    <div class="card">
+      <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 id="rpt-title">Report</h3>
+        <button onclick="copyReportToClipboard()" style="background:var(--blue);color:#fff;border:none;padding:6px 12px;border-radius:8px;font-family:DM Sans,system-ui,sans-serif;font-size:10px;cursor:pointer;">📋 Copy</button>
+      </div>
+      <div class="card-body" style="overflow-x:auto;padding:0;">
+        <div id="rpt-table-wrap"></div>
+        <div id="rpt-total-wrap" style="padding:12px 16px;border-top:2px solid var(--border);"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="tab-setup">
+  <div class="page-title">Setup</div><div class="page-sub">Farmers, milk rates and ingredient costs</div>
+  <div class="card"><div class="card-head"><h3>🏠 Dairy Name and Bill</h3></div><div class="card-body"><div class="note">The name shows at the top of the app and on every farmer bill. The address and contact are printed on the bill.</div><div class="fg fg-2"><div class="field"><label>Dairy name</label><input type="text" id="bh_name"></div><div class="field"><label>Address</label><input type="text" id="bh_addr"></div><div class="field"><label>Contact name and number</label><input type="text" id="bh_con"></div><div class="field"><label>Next bill number</label><input type="number" id="bh_next" min="1" step="1"></div></div><button class="btn-submit" style="margin-top:12px" onclick="bhSave()">Save dairy details</button></div></div>
+  <div class="card"><div class="card-head"><h3>👨‍🌾 Farmers / Vendors</h3><span class="badge badge-prod" id="v-count"></span></div><div class="card-body">
+    <div class="note">Add as many as you like. Each one gets a morning and an evening line on the Milk tab, and goes into the COGS, the stock and the payment reports by itself.</div>
+    <input type="hidden" id="ve_id">
+    <div class="fg fg-3"><div class="field"><label>Code</label><input id="ve_code" inputmode="numeric"></div><div class="field"><label>Name</label><input id="ve_name"></div><div class="field"><label>WhatsApp number</label><input id="ve_phone" inputmode="tel"></div></div>
+    <div class="fg fg-3" style="margin-top:10px"><div class="field"><label>Gives</label><select id="ve_milk"><option value="both">Cow and buffalo</option><option value="cm">Cow only</option><option value="bm">Buffalo only</option></select></div><div class="field"><label>Paid by</label><select id="ve_rate"></select></div><div class="field"><label>This rate starts from</label><input type="date" id="ve_from"></div><div class="field"><label>Balance due to farmer at start (Rs)</label><input type="number" id="ve_ob" step="0.01" placeholder="0"></div></div>
+    <details id="ve_bank" style="margin-top:12px;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px"><summary style="cursor:pointer;font-weight:700;font-size:13px">🏦 Bank details for NEFT <span id="ve_bnow" style="font-weight:400;color:var(--muted)">(optional)</span></summary>
+      <div class="fg fg-3" style="margin-top:10px"><div class="field"><label>Name as in the bank</label><input type="text" id="ve_bn" autocomplete="off"></div><div class="field"><label>Account number</label><input type="text" inputmode="numeric" id="ve_ac" autocomplete="off"></div><div class="field"><label>Account number again</label><input type="text" inputmode="numeric" id="ve_ac2" autocomplete="off" onpaste="return false"></div><div class="field"><label>IFSC code</label><input type="text" id="ve_if" maxlength="11" autocomplete="off" style="text-transform:uppercase"></div><div class="field"><label>Bank</label><input type="text" id="ve_bk" autocomplete="off"></div><div class="field"><label>Branch</label><input type="text" id="ve_br" autocomplete="off"></div></div>
+      <label id="ve_brm" style="display:none;margin-top:8px;font-size:13px"><input type="checkbox" id="ve_bx"> Remove his bank details</label></details>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;"><button class="btn-mini g" id="ve_btn" onclick="vSaveForm()">+ Add farmer</button><button class="btn-mini w" id="ve_can" style="display:none" onclick="vEdit('')">Cancel</button><button class="btn-mini b" onclick="var e=document.getElementById('v-many');e.style.display=e.style.display==='none'?'':'none'">📥 Upload Excel</button></div>
+    <div id="v-many" style="display:none;margin-top:12px;"><div class="note"><b style="color:var(--ink)">1.</b> Download the Excel. Farmers already here are filled in. <b style="color:var(--ink)">2.</b> Add new farmers or fill what is missing. <b style="color:var(--ink)">3.</b> Upload it. You see what will change before anything is saved. An empty box never removes what is already here.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="btn-mini b" onclick="fxDown()">⬇ Download the Excel format</button><label class="btn-mini g" style="cursor:pointer;display:inline-flex;align-items:center">📤 Upload the filled Excel<input type="file" id="v-file" accept=".xlsx,.xls" onchange="fxUp(this)" style="position:absolute;width:1px;height:1px;opacity:0"></label></div><div id="v-prev"></div>
+      <details style="margin-top:6px"><summary style="cursor:pointer;font-size:12px;color:var(--muted)">Or paste rows instead</summary><div class="note">Copy the rows from Excel and paste here, or type one farmer per line: <b>code, name, phone, cow / buffalo / both</b></div><div class="field"><textarea id="v-paste" style="min-height:120px" placeholder="1, Ramesh Patil, 9876543210, both"></textarea></div><button class="btn-mini g" style="margin-top:8px" onclick="vAddMany()">Add these farmers</button></details></div>
+    <div id="v-msg" class="msg"></div>
+    <div class="field" style="margin-top:14px"><input id="v-find" placeholder="Search code or name" oninput="vList()"></div>
+    <div id="v-list" style="max-height:420px;overflow:auto;margin-top:8px;"></div><details style="margin-top:10px" ontoggle="bankLogDraw()"><summary style="cursor:pointer;font-size:12px;color:var(--muted)">Changes made to bank details</summary><div id="v-blog" style="font-size:12px;line-height:1.7;margin-top:6px;max-height:220px;overflow:auto"></div></details></div></div>
+  <div class="card"><div class="card-head"><h3>Milk Rates</h3><div class="badge badge-prod">VALID FROM</div></div><div class="card-body">
+    <div class="note">Make one rate for most farmers, and another for anyone paid differently. Then choose the rate against the farmer above. A new rate starts from its own date and never changes older days.</div>
+    <div class="fg fg-2"><div class="field"><label>Rate</label><select id="rt_id" onchange="rtPick()"></select></div><div class="field"><label>Name</label><input id="rt_name"></div></div>
+    <div id="rt_state" class="note" style="margin-top:10px"></div>
+    <div class="fg fg-3" style="margin-top:4px"><div class="field"><label>Valid from</label><input type="date" id="rt_from"></div><div class="field"><label>How it is paid</label><select id="rt_mode" onchange="rtMode()"><option value="chart">Rate chart (fat and SNF)</option><option value="fixed">Fixed rate per litre</option></select></div>
+    <div class="field" id="rt_cbox"><label>Commission over chart (Rs/L)</label><input type="number" id="rt_comm" step="0.1"></div></div>
+    <div id="rt_chart" style="margin-top:12px"><div class="fg fg-2"><div class="field"><label>Cow milk chart (.xlsx)</label><input type="file" id="rt_cm_file" accept=".xlsx,.xls" onchange="rtUpload('cm',this)"></div><div class="field"><label>Buffalo milk chart (.xlsx)</label><input type="file" id="rt_bm_file" accept=".xlsx,.xls" onchange="rtUpload('bm',this)"></div><div class="field"><label>Or cow milk at a fixed rate (Rs/L)</label><input type="number" id="rt_cmf" step="0.1" placeholder="only if there is no cow chart"></div><div class="field"><label>Or buffalo milk at a fixed rate (Rs/L)</label><input type="number" id="rt_bmf" step="0.1" placeholder="only if there is no buffalo chart"></div></div><div class="note" style="margin-top:6px">The Excel needs fat down the side and SNF across the top. <a href="#" onclick="rtView();return false;">See the chart in use</a></div></div>
+    <div id="rt_fixed" class="fg fg-2" style="margin-top:12px;display:none"><div class="field"><label>Cow milk (Rs/L)</label><input type="number" id="rt_cmr" step="0.1"></div><div class="field"><label>Buffalo milk (Rs/L)</label><input type="number" id="rt_bmr" step="0.1"></div></div>
+    <div id="vr-pending" style="font-size:11px;color:var(--green);margin-top:10px;line-height:1.7;"></div>
+    <button class="btn-submit" style="margin-top:10px" onclick="rtSave()">Save rate</button><div id="vr-status" class="alert"></div><div id="rt_view"></div></div></div>
+  <div class="card"><div class="card-head"><h3>🧪 Ingredient Rates</h3><span class="badge badge-prod">fills both products</span></div><div class="card-body">
+    <div class="ing-row"><div class="fg fg-3"><div class="field"><label>Ingredient 1 name</label><input type="text" id="in_ing1" placeholder="Ingredient 1"></div><div class="field"><label>Unit</label><select id="iu_ing1"><option>kg</option><option>L</option><option>g</option><option>pcs</option></select></div><div class="field"><label>Rate (Rs per unit)</label><input type="number" id="ir_ing1" step="0.01" min="0"></div></div></div>
+    <div class="ing-row"><div class="fg fg-3"><div class="field"><label>Ingredient 2 name</label><input type="text" id="in_ing2" placeholder="Ingredient 2"></div><div class="field"><label>Unit</label><select id="iu_ing2"><option>kg</option><option>L</option><option>g</option><option>pcs</option></select></div><div class="field"><label>Rate (Rs per unit)</label><input type="number" id="ir_ing2" step="0.01" min="0"></div></div></div>
+    <div class="ing-row"><div class="fg fg-3"><div class="field"><label>Ingredient 3 name</label><input type="text" id="in_ing3" placeholder="Ingredient 3"></div><div class="field"><label>Unit</label><select id="iu_ing3"><option>kg</option><option>L</option><option>g</option><option>pcs</option></select></div><div class="field"><label>Rate (Rs per unit)</label><input type="number" id="ir_ing3" step="0.01" min="0"></div></div></div>
+    <button class="btn-submit" onclick="ingSave()">Save ingredient rates</button><div class="note" style="margin-top:8px">Days already saved keep the rate they were saved with.</div></div></div>
+  
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-head"><h3>🥛 BM Quality Thresholds</h3></div>
+    <div class="card-body">
+      <div style="font-family:DM Sans,system-ui,sans-serif;font-size:11px;color:var(--muted);margin-bottom:12px;">
+        When BM fat% OR SNF% falls below these thresholds, the cow milk rate is applied to that session in the payment report. Leave 0 if you do not use this.
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px;">
+        <div class="field" style="margin-bottom:0;">
+          <label>Min BM Fat%</label>
+          <div class="unit"><input type="number" id="bm_min_fat" value="0" step="0.1" min="0" max="10"><span class="unit-label">%</span></div>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>Min BM SNF%</label>
+          <div class="unit"><input type="number" id="bm_min_snf" value="0" step="0.1" min="0" max="12"><span class="unit-label">%</span></div>
+        </div>
+      </div>
+      <div style="font-family:DM Sans,system-ui,sans-serif;font-size:10px;color:var(--muted);margin-bottom:12px;">
+        Trigger: Fat below threshold <b>OR</b> SNF below threshold → CM rate applied
+      </div>
+      <button onclick="saveBMThresholds()" style="background:var(--ink);color:#fff;border:none;padding:10px 20px;border-radius:8px;font-family:DM Sans,system-ui,sans-serif;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:0.5px;">SAVE THRESHOLDS</button>
+      <span id="bm-thresh-status" style="display:none;margin-left:10px;font-family:DM Sans,system-ui,sans-serif;font-size:11px;color:var(--green);">✓ Saved</span>
+      <hr style="border:0;border-top:1px solid var(--border);margin:18px 0 14px;">
+      <div style="font-family:DM Sans,system-ui,sans-serif;font-size:11px;font-weight:700;margin-bottom:6px;">SEPARATION LOSS</div>
+      <div style="font-family:DM Sans,system-ui,sans-serif;font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.7;">
+        Cream cost is worked out as milk cost less the value of the skim that comes back.
+        This is the share of the separated milk that does not come back as skim:
+        evaporation, line hold-up and separator sludge.
+        <b>Spoilt milk is not included</b> — that is entered on the Milk tab.
+        Check it against the Milk Reconciliation report's period total, not a single day.
+      </div>
+      <div class="field" style="max-width:260px;margin-bottom:10px;">
+        <label>Loss on separation (default 2%)</label>
+        <div class="unit"><input type="number" id="sep_loss_pct" value="2" step="0.1" min="0" max="15"><span class="unit-label">%</span></div>
+      </div>
+      <button onclick="saveSepLoss()" style="background:var(--ink);color:#fff;border:none;padding:10px 20px;border-radius:8px;font-family:DM Sans,system-ui,sans-serif;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:0.5px;">SAVE LOSS %</button>
+      <span id="sep-loss-status" style="display:none;margin-left:10px;font-family:DM Sans,system-ui,sans-serif;font-size:11px;color:var(--green);">✓ Saved</span>
+      <hr style="border:0;border-top:1px solid var(--border);margin:18px 0 14px;">
+      <div style="font-family:DM Sans,system-ui,sans-serif;font-size:11px;font-weight:700;margin-bottom:6px;">WHAT SKIM IS WORTH</div>
+      <div style="font-family:DM Sans,system-ui,sans-serif;font-size:11px;color:var(--muted);margin-bottom:12px;line-height:1.7;">
+        What a litre of your skim milk is worth. It is taken off the milk cost when the cream cost is worked out, so keep it at the market rate. Days already saved keep the value they were saved with.
+      </div>
+      <div class="field" style="max-width:260px;margin-bottom:10px;">
+        <label>Skim value (Rs/L) — market rate</label>
+        <div class="unit"><input type="number" id="skim_value_rate" value="26" step="0.5" min="1" max="200"><span class="unit-label">Rs/L</span></div>
+      </div>
+      <button onclick="saveSkimValue()" style="background:var(--ink);color:#fff;border:none;padding:10px 20px;border-radius:8px;font-family:DM Sans,system-ui,sans-serif;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:0.5px;">SAVE SKIM VALUE</button>
+      <span id="skim-value-status" style="display:none;margin-left:10px;font-family:DM Sans,system-ui,sans-serif;font-size:11px;color:var(--green);">✓ Saved</span>
+    </div>
+  </div>
+
+  <div class="card"><div class="card-head"><h3>Account</h3></div><div class="card-body"><div id="acc-box" class="note"></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-mini b" onclick="exportAll()">⬇ Download all data (Excel)</button><button class="btn-mini w" id="acc-out" onclick="DB.signOut()">Sign out</button></div></div></div>
+</div>
+
+<div id="modal-inv-purchase" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:500;align-items:flex-end;justify-content:center;">
+  <div style="background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:640px;max-height:90vh;overflow-y:auto;padding:20px 16px 32px;">
+    <div style="width:40px;height:4px;background:#ddd;border-radius:2px;margin:0 auto 16px;"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div style="font-family:'DM Serif Display',serif;font-size:20px;" id="inv-modal-title">Add Purchase</div>
+      <button onclick="closeInvModal()" style="background:none;border:none;font-size:22px;cursor:pointer;color:#999;">&#10005;</button>
+    </div>
+    <input type="hidden" id="inv-edit-id">
+    <div style="margin-bottom:12px;">
+      <label style="font-size:11px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:5px;">Date</label>
+      <input type="date" id="inv-purch-date" style="width:100%;border:1.5px solid #ddd;border-radius:10px;padding:10px 12px;font-family:DM Sans,system-ui,sans-serif;font-size:13px;">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="font-size:11px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:5px;">Item *</label>
+      <select id="inv-purch-item" onchange="onInvItemSelect()" style="width:100%;border:1.5px solid #ddd;border-radius:10px;padding:10px 12px;font-family:DM Sans,system-ui,sans-serif;font-size:13px;appearance:none;background:url('data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'8\'><path d=\'M1 1l5 5 5-5\' stroke=\'%23888\' stroke-width=\'1.5\' fill=\'none\'/></svg>') no-repeat right 12px center #fff;">
+        <option value="">Select item...</option>
+      </select>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;">
+      <div>
+        <label style="font-size:11px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:5px;">Qty *</label>
+        <input type="number" id="inv-purch-qty" min="0" step="0.001" placeholder="0" oninput="calcPurchAmt()" style="width:100%;border:1.5px solid #ddd;border-radius:10px;padding:10px 12px;font-family:DM Sans,system-ui,sans-serif;font-size:14px;font-weight:700;">
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:5px;">Unit</label>
+        <input type="text" id="inv-purch-unit" readonly style="width:100%;border:1.5px solid #eee;border-radius:10px;padding:10px 12px;font-family:DM Sans,system-ui,sans-serif;font-size:13px;background:#f9f9f9;color:#888;">
+      </div>
+      <div>
+        <label style="font-size:11px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:5px;">Rate (&#8377;)</label>
+        <input type="number" id="inv-purch-rate" min="0" step="0.01" placeholder="0" oninput="calcPurchAmt()" style="width:100%;border:1.5px solid #ddd;border-radius:10px;padding:10px 12px;font-family:DM Sans,system-ui,sans-serif;font-size:14px;font-weight:700;">
+      </div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="font-size:11px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:5px;">Amount (&#8377;) — auto</label>
+      <input type="number" id="inv-purch-amt" readonly style="width:100%;border:1.5px solid #eee;border-radius:10px;padding:10px 12px;font-family:DM Sans,system-ui,sans-serif;font-size:15px;font-weight:700;color:#C8860A;background:#FFF8E1;">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="font-size:11px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:5px;">Supplier</label>
+      <input type="text" id="inv-purch-supplier" placeholder="Supplier name..." style="width:100%;border:1.5px solid #ddd;border-radius:10px;padding:10px 12px;font-family:DM Sans,system-ui,sans-serif;font-size:13px;">
+    </div>
+    <div style="margin-bottom:16px;">
+      <label style="font-size:11px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:5px;">Notes</label>
+      <textarea id="inv-purch-notes" placeholder="Invoice no., batch no., remarks..." style="width:100%;border:1.5px solid #ddd;border-radius:10px;padding:10px 12px;font-family:DM Sans,system-ui,sans-serif;font-size:12px;resize:none;height:60px;"></textarea>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button onclick="saveInvPurchase()" id="inv-save-btn" style="flex:2;padding:13px;background:#1a3a2a;color:#fff;border:none;border-radius:12px;font-family:DM Sans,system-ui,sans-serif;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:1px;">SAVE PURCHASE</button>
+      <button onclick="closeInvModal()" style="flex:1;padding:13px;background:#f5f5f5;color:#555;border:1.5px solid #ddd;border-radius:12px;font-family:DM Sans,system-ui,sans-serif;font-size:12px;cursor:pointer;">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="firebase-app-compat.js"></script>
+<script src="firebase-auth-compat.js"></script>
+<script src="firebase-firestore-compat.js"></script>
+<script src="m.js?v=6"></script>
+</body>
+</html>
