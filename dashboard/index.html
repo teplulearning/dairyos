@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="DairyOS Dashboard">
-<title>DairyOS — Dashboard</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon192.png"><link rel="apple-touch-icon" href="icon192.png"><meta name="robots" content="noindex"><meta name="app-version" content="2">
+<title>DairyOS — Dashboard</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon192.png"><link rel="apple-touch-icon" href="icon192.png"><meta name="robots" content="noindex"><meta name="app-version" content="3">
 <style>
 :root{--ink:#1C1A16;--brand:#1A3A1F;--brand2:#2E6B35;--cream:#F5F0E8;--surface:#FFFFFF;--surface2:#FAF6EE;--border:#D9D2C5;
 --green:#2E6B35;--red:#C0392B;--amber:#C8860A;--blue:#1565C0;--muted:#7A7060;--accent:#C8860A;}
@@ -198,7 +198,7 @@ header{position:sticky;top:0;z-index:100;min-height:64px}.tabs{overflow:visible}
 <div id="app" style="display:none">
 <header>
   <button type="button" id="menu-b" aria-label="Menu" onclick="menuOpen()"><i>☰</i><span id="menu-now">Today</span></button><div class="app-logo" role="img" aria-label="Teplu"></div>
-  <div><h1 class="bizname">DairyOS</h1><div class="sub">DASHBOARD v2</div></div>
+  <div><h1 class="bizname">DairyOS</h1><div class="sub">DASHBOARD v3</div></div>
   <div class="datebar">
     <button onclick="shiftDay(-1)">◀</button>
     <input type="date" id="pick-date" onchange="refresh()">
@@ -454,6 +454,6 @@ header{position:sticky;top:0;z-index:100;min-height:64px}.tabs{overflow:visible}
 <script src="firebase-app-compat.js"></script>
 <script src="firebase-auth-compat.js"></script>
 <script src="firebase-firestore-compat.js"></script>
-<script src="m.js?v=2"></script>
+<script src="m.js?v=3"></script>
 </body>
 </html>
